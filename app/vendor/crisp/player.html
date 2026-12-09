@@ -53,6 +53,18 @@
       .stage-hud small { color: #d3d2d0; font-size: inherit; }
       .stage-hud span { border-left: 1px solid #bca87980; padding-left: 7px; }
       .stage-hud progress { width: clamp(40px,8vw,90px); height: 5px; accent-color: #eec477; }
+      .stage-hud .lives { color: #ff8b8b; letter-spacing: 1px; font-size: 12px; font-weight: 400; }
+      /* A life was just spent: the moment it happened blinks, then the stage starts over. */
+      body.spared canvas { animation: spared 0.75s steps(1, end); }
+      body.spared .stage-hud .lives { animation: life-lost 0.5s ease-out; }
+      @keyframes spared {
+        0%, 25%, 50%, 75% { opacity: 0.4; }
+        12%, 37%, 62%, 87%, 100% { opacity: 1; }
+      }
+      @keyframes life-lost { from { transform: scale(1.7); color: #fff; } }
+      @media (prefers-reduced-motion: reduce) {
+        body.spared canvas { animation: none; outline: 3px solid #ff8b8b; }
+      }
       body::after {
         content: "";
         position: absolute;
@@ -85,6 +97,6 @@
         <span id="run-key"></span>
       </div>
     </section>
-    <div class="stage-hud" hidden><strong></strong><small></small><span></span><progress max="1" value="0" aria-label="Stage progress"></progress></div>
+    <div class="stage-hud" hidden><b class="lives" role="img" hidden></b><strong></strong><small></small><span></span><progress max="1" value="0" aria-label="Stage progress"></progress></div>
   </body>
 </html>

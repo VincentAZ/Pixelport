@@ -870,14 +870,6 @@ dialog::backdrop {
   display: flex;
   flex-direction: column;
 }
-#play-dialog.expanded {
-  width: 100vw;
-  height: 100dvh;
-  max-width: 100vw;
-  max-height: 100dvh;
-  border-radius: 0;
-  border: 0;
-}
 .player-head,
 .game-footer {
   display: flex;
@@ -1420,3 +1412,220 @@ html {
 #record-list li span { color: #e8cd99; }
 
 #app-version { color: #c6beca; font-size: 12px; }
+
+/* —— Play screen ——
+   A game takes the whole window. The bar under it is the prompt bar: it
+   always shows what the current game listens for, on keys or a controller. */
+#play-dialog {
+  width: 100vw;
+  height: 100dvh;
+  max-width: 100vw;
+  max-height: 100dvh;
+  border: 0;
+  border-radius: 0;
+  background: #0c0c12;
+  box-shadow: none;
+}
+.player-head {
+  padding: 7px 12px;
+  gap: 14px;
+  justify-content: flex-start;
+  border-bottom-color: #26262f;
+}
+.player-head .back {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px 8px 9px;
+  border-radius: 8px;
+  color: #d8d1e3;
+  font-weight: 600;
+  font-size: 13px;
+}
+.player-head .back:hover {
+  background: #ffffff12;
+  color: #fff;
+}
+.player-identity > span {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+.player-identity h2 {
+  font-size: 15px;
+}
+.game-footer {
+  padding: 7px 12px;
+  gap: 18px;
+  min-height: 48px;
+  background: linear-gradient(0deg, #14141c, #1a1a23);
+  border-top-color: #26262f;
+}
+.footer-tools {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+#control-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px 20px;
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+  text-align: left;
+  font-size: 13px;
+  color: #d5cfdf;
+}
+.prompt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.prompt .caps,
+.cap-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.prompt .caps i {
+  font-style: normal;
+  color: #8f899c;
+  margin: 0 1px;
+}
+.prompt kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 25px;
+  height: 25px;
+  padding: 0 7px;
+  border-radius: 6px;
+  border: 1px solid #5a5370;
+  border-bottom-width: 3px;
+  background: linear-gradient(#3a3548, #2b2836);
+  color: #fff;
+  font: 700 12px/1 DM, "Segoe UI", sans-serif;
+  white-space: nowrap;
+}
+.prompt kbd.mouse {
+  border-radius: 13px;
+  border-color: #4f6576;
+  background: linear-gradient(#2f3d49, #242f39);
+  padding: 0 10px;
+}
+.prompt .does {
+  color: #cdc6d8;
+}
+/* Controller glyphs are round. */
+.pad-prompts .prompt kbd {
+  border-radius: 13px;
+  border-color: #6d5a2f;
+  background: linear-gradient(#4a3d22, #2f2819);
+  color: #ffe6ad;
+}
+.game-footer:has(#clear-notice:not([hidden])) #control-hint {
+  display: flex;
+}
+#clear-notice {
+  flex-shrink: 0;
+  animation: notice-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+@keyframes notice-in {
+  from {
+    transform: translateY(8px) scale(0.96);
+    opacity: 0;
+  }
+}
+#pause-layer {
+  background: #0d0c15e0;
+  backdrop-filter: blur(7px);
+}
+.pause-sheet {
+  max-width: 560px;
+  padding: 26px 28px;
+  border: 1px solid #3b3648;
+  border-radius: 16px;
+  background: linear-gradient(160deg, #24222e, #17161f);
+  box-shadow: 0 24px 70px #000a;
+}
+#pause-copy .legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 22px;
+  margin: 4px 0 16px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #0f0e16;
+  border: 1px solid #312d3c;
+  font-size: 14px;
+}
+.pause-actions {
+  display: flex;
+}
+.pause-actions button {
+  min-width: 132px;
+  padding: 11px 16px;
+}
+/* A controller has no hover or caret, so its focus has to be unmistakable. */
+body.pad-nav :focus {
+  outline: 3px solid var(--lav);
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .player-progress,
+  .player-head .back span:last-child {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #clear-notice {
+    animation: none;
+  }
+}
+/* A clear is news. Announce it in the middle of the top bar, beside the XP
+   it adds to, where it never covers the game. */
+#clear-notice {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 3;
+  padding: 4px 18px;
+  border: 1px solid #d5b06c;
+  border-radius: 9px;
+  background: #1a1620;
+  box-shadow: 0 6px 18px #0008;
+  font-size: 14px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#clear-notice span {
+  font-size: 12px;
+}
+/* The bar is always one line. Prompts that do not fit drop off the end
+   whole, never cut in half; How to play has the full list. */
+#control-hint {
+  flex-wrap: wrap;
+  align-content: flex-start;
+  row-gap: 14px;
+  max-height: 27px;
+  overflow: hidden;
+}
+#control-hint .prompt {
+  max-width: 100%;
+  height: 27px;
+}
+#control-hint .does {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 620px) {
+  #how {
+    display: none;
+  }
+}

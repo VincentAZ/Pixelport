@@ -111,10 +111,70 @@ export function tables(api) {
   table.className = "table-game " + id;
   api.surface.append(table);
   // Keep keyboard players at the same control when a turn redraws the table.
-  let lastControl;
+  let lastControl,
+    lastCell = -1,
+    boardCols = 0,
+    steering = false;
+  const cellsNow = () => [...table.querySelectorAll(".board > button")];
   table.addEventListener("focusin", ({ target }) => {
-    lastControl = target.matches("button:focus-visible") ? target : null;
+    lastControl =
+      steering || target.matches("button:focus-visible") ? target : null;
+    lastCell = lastControl ? cellsNow().indexOf(lastControl) : -1;
   });
+  table.addEventListener("pointerdown", () => table.classList.remove("steered"));
+  // Arrow keys (and a controller's D-pad) walk the board.
+  function boardKeys(cols, columnsOnly = false) {
+    boardCols = cols;
+    addEventListener("keydown", (e) => {
+      const step = {
+        ArrowLeft: [-1, 0],
+        ArrowRight: [1, 0],
+        ArrowUp: [0, -1],
+        ArrowDown: [0, 1],
+      }[e.key];
+      if (
+        !step ||
+        window.pixelportPaused ||
+        !document.querySelector("#overlay").hidden ||
+        // The difficulty slider uses the same keys on a keyboard. A
+        // controller's D-pad (which arrives untrusted) always means the board.
+        (e.isTrusted && e.target.matches?.("input, select"))
+      )
+        return;
+      const cells = [...table.querySelectorAll(".board > button")];
+      const open = cells.filter((b) => !b.disabled && b.tabIndex !== -1);
+      if (!open.length) return;
+      e.preventDefault();
+      const place = (b) => {
+        const i = cells.indexOf(b);
+        return [i % cols, Math.floor(i / cols)];
+      };
+      const [dx, dy] = step;
+      let next;
+      if (!open.includes(document.activeElement)) {
+        next = open[Math.floor((open.length - 1) / 2)];
+      } else {
+        const [x, y] = place(document.activeElement);
+        let best = Infinity;
+        for (const b of open) {
+          const [bx, by] = place(b);
+          const along = (bx - x) * dx + (by - y) * dy;
+          if (along <= 0 || (columnsOnly && !dx)) continue;
+          const across = Math.abs((bx - x) * dy) + Math.abs((by - y) * dx);
+          const cost = along + (columnsOnly ? 0 : across * 2.5);
+          if (cost < best) {
+            best = cost;
+            next = b;
+          }
+        }
+      }
+      if (!next) return;
+      steering = true;
+      table.classList.add("steered");
+      next.focus({ preventScroll: true });
+      steering = false;
+    });
+  }
   new MutationObserver(() => {
     if (
       !lastControl ||
@@ -135,7 +195,26 @@ export function tables(api) {
         ? b.getAttribute("aria-label") === label
         : b.textContent === lastControl.textContent;
     });
-    (match || choices[0])?.focus({ preventScroll: true });
+    // When the square just played can no longer hold focus, stay beside it
+    // instead of jumping to the first square on the board.
+    let near;
+    if (!match && lastCell >= 0 && boardCols) {
+      const cells = cellsNow();
+      const spot = (i) => [i % boardCols, Math.floor(i / boardCols)];
+      const [x, y] = spot(lastCell);
+      let best = Infinity;
+      for (const b of choices) {
+        const i = cells.indexOf(b);
+        if (i < 0) continue;
+        const [bx, by] = spot(i);
+        const distance = Math.abs(bx - x) + Math.abs(by - y);
+        if (distance < best) {
+          best = distance;
+          near = b;
+        }
+      }
+    }
+    (match || near || choices[0])?.focus({ preventScroll: true });
   }).observe(table, { childList: true });
   const slot = "pixelport.table." + id;
   let previous;
@@ -159,7 +238,7 @@ export function tables(api) {
     const board = document.createElement("div");
     board.className = "board";
     board.style.gridTemplateColumns = `repeat(${cols},1fr)`;
-    board.style.width = `min(${cols * (cols === 4 ? 94 : 64)}px,calc((100cqh - 42px) * ${cols / rows}),96cqw)`;
+    board.style.width = `min(${cols * (cols === 4 ? 128 : 88)}px,calc((100cqh - 42px) * ${cols / rows}),96cqw)`;
     for (let row = 0; row < rows; row++)
       for (let col = 0; col < cols; col++) board.append(renderCell(col, row));
     table.append(board);
@@ -180,6 +259,7 @@ export function tables(api) {
   }
   function finish(title, description, won = false) {
     localStorage.removeItem(slot);
+    api.sfx(won ? "win" : "lose");
     if (won) window.pixelportClear(title, { difficulty: opponent?.name });
     api.prompt(
       title,
@@ -199,6 +279,7 @@ export function tables(api) {
     save,
     previous,
     opponent,
+    boardKeys,
   };
   ({
     four: connect,
@@ -214,11 +295,12 @@ function connect({
   grid,
   message,
   hud,
-  tone,
+  sfx,
   finish,
   save,
   previous,
   opponent,
+  boardKeys,
 }) {
   const w = 7,
     h = 6;
@@ -294,7 +376,7 @@ function connect({
     if (row < 0) return;
     lastMove = row * w + col;
     opponent.lock(true);
-    tone(turn === 1 ? 450 : 300);
+    sfx("place");
     const player = turn;
     turn = 3 - turn;
     winning = winningLine(board, player) || [];
@@ -314,7 +396,7 @@ function connect({
       return;
     }
     save({ board, turn, lastMove });
-    if (turn === 2) afterPlayDelay(bot, 240);
+    if (turn === 2) afterPlayDelay(bot, 520);
   }
   function bot() {
     if (ended || turn !== 2) return;
@@ -357,7 +439,10 @@ function connect({
       b.tabIndex = !piece && (r === h - 1 || board[(r + 1) * w + c]) ? 0 : -1;
       b.disabled = ended || turn !== 1 || !!board[c];
       if (winning.includes(r * w + c)) b.classList.add("winning-disc");
-      if (r * w + c === lastMove) b.classList.add("last-move");
+      if (r * w + c === lastMove) {
+        b.classList.add("last-move");
+        b.style.setProperty("--fall", r);
+      }
       b.onclick = () => move(c);
       if (piece)
         b.innerHTML =
@@ -372,6 +457,7 @@ function connect({
   }
   opponent.lock(board.some(Boolean));
   draw();
+  boardKeys(w, true);
   if (turn === 2) afterPlayDelay(bot, 240);
 }
 function reversi({
@@ -379,11 +465,12 @@ function reversi({
   grid,
   message,
   hud,
-  tone,
+  sfx,
   finish,
   save,
   previous,
   opponent,
+  boardKeys,
 }) {
   let board = previous?.board || Array(64).fill(0),
     turn = previous?.turn || 1,
@@ -427,7 +514,7 @@ function reversi({
     lastMove = i;
     changedThisTurn = change;
     for (const p of [i, ...change]) board[p] = turn;
-    tone(380);
+    sfx("place");
     turn = 3 - turn;
     notice = "";
     if (!moves(turn).length) {
@@ -447,7 +534,7 @@ function reversi({
       return;
     }
     save({ board, turn, lastMove });
-    if (turn === 2) afterPlayDelay(bot, 300);
+    if (turn === 2) afterPlayDelay(bot, 560);
   }
   function bot() {
     const choices = moves(2);
@@ -526,13 +613,25 @@ function reversi({
   }
   opponent.lock(board.filter(Boolean).length > 4);
   draw();
+  boardKeys(8);
   if (turn === 2) afterPlayDelay(bot, 300);
 }
-function memory({ table, grid, message, hud, tone, finish, save, previous }) {
+function memory({
+  table,
+  grid,
+  message,
+  hud,
+  sfx,
+  finish,
+  save,
+  previous,
+  boardKeys,
+}) {
   const deck = previous?.deck || shuffled(memorySymbols.flatMap((s) => [s, s]));
   let matched = previous?.matched || [],
     moves = previous?.moves || 0,
-    open = previous?.open || [];
+    open = previous?.open || [],
+    fresh = [];
   const persist = () => save({ deck, matched, moves, open });
   function concealPair() {
     afterPlayDelay(() => {
@@ -544,13 +643,15 @@ function memory({ table, grid, message, hud, tone, finish, save, previous }) {
   function pick(i) {
     if (open.length === 2 || matched.includes(i) || open.includes(i)) return;
     open.push(i);
-    tone(420);
+    fresh = [i];
+    sfx("turn");
     if (open.length === 2) {
       moves++;
       if (deck[open[0]] === deck[open[1]]) {
+        fresh = [...open];
         matched.push(...open);
         open = [];
-        tone(670);
+        sfx("pick");
       } else concealPair();
     }
     persist();
@@ -570,6 +671,7 @@ function memory({ table, grid, message, hud, tone, finish, save, previous }) {
         b = document.createElement("button"),
         show = matched.includes(i) || open.includes(i);
       b.className = matched.includes(i) ? "matched" : show ? "open" : "";
+      if (fresh.includes(i)) b.classList.add("fresh");
       const specimen = memorySymbols.indexOf(deck[i]);
       if (show) {
         b.style.backgroundPosition = `${((specimen % 4) * 100) / 3}% ${Math.floor(specimen / 4) * 100}%`;
@@ -585,30 +687,65 @@ function memory({ table, grid, message, hud, tone, finish, save, previous }) {
       return b;
     });
     message("Turn two tiles to find a pair.");
+    fresh = [];
   }
   if (open.length === 2) concealPair();
   persist();
   draw();
+  boardKeys(4);
 }
 function merge({
   table,
   grid,
   message,
   hud,
-  tone,
+  sfx,
   finish,
   save,
   previous,
   prompt,
 }) {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
   let board = previous?.board || Array(16).fill(0),
     score = previous?.score || 0,
     reached = previous?.reached || board.some((tile) => tile >= 2048);
   function add() {
     const empty = board.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
-    if (empty.length)
-      board[empty[Math.floor(Math.random() * empty.length)]] =
-        Math.random() < 0.9 ? 2 : 4;
+    if (!empty.length) return -1;
+    const spot = empty[Math.floor(Math.random() * empty.length)];
+    board[spot] = Math.random() < 0.9 ? 2 : 4;
+    return spot;
+  }
+  // Each tile travels from the cell it left; a merged tile then pops.
+  function animate(trips, born) {
+    if (calm.matches) return;
+    const cells = [...table.querySelectorAll(".board > .tile")];
+    const box = (i) => cells[i].getBoundingClientRect();
+    for (const { from, to, merged } of trips) {
+      const a = box(from),
+        b = box(to);
+      cells[to].animate(
+        [
+          { transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` },
+          { transform: "none" },
+        ],
+        { duration: 105, easing: "cubic-bezier(.2,.7,.3,1)" },
+      );
+      if (merged)
+        cells[to].animate(
+          [{ transform: "scale(1)" }, { transform: "scale(1.16)" }, { transform: "scale(1)" }],
+          { duration: 150, delay: 100 },
+        );
+    }
+    if (born >= 0)
+      cells[born].animate(
+        [
+          { transform: "scale(.2)", opacity: 0 },
+          { transform: "scale(.2)", opacity: 0, offset: 0.45 },
+          { transform: "scale(1)", opacity: 1 },
+        ],
+        { duration: 210 },
+      );
   }
   if (!previous) {
     add();
@@ -618,29 +755,41 @@ function merge({
   function move(key) {
     const before = board.join(),
       vertical = ["ArrowUp", "ArrowDown"].includes(key),
-      reverse = ["ArrowDown", "ArrowRight"].includes(key);
+      reverse = ["ArrowDown", "ArrowRight"].includes(key),
+      trips = [];
+    let joined = false;
     for (let i = 0; i < 4; i++) {
       const ids = Array.from({ length: 4 }, (_, j) =>
         vertical ? j * 4 + i : i * 4 + j,
       );
       if (reverse) ids.reverse();
-      const line = ids.map((j) => board[j]).filter(Boolean),
+      const filled = ids.filter((j) => board[j]),
+        line = filled.map((j) => board[j]),
         out = [];
       for (let j = 0; j < line.length; j++) {
         let v = line[j];
-        if (line[j + 1] === v) {
+        const merged = line[j + 1] === v;
+        if (merged) {
           v *= 2;
           score += v;
-          j++;
+          joined = true;
         }
+        // A merged tile is drawn arriving from the farther of its two halves.
+        trips.push({
+          from: filled[merged ? j + 1 : j],
+          to: ids[out.length],
+          merged,
+        });
+        if (merged) j++;
         out.push(v);
       }
       ids.forEach((idx, j) => (board[idx] = out[j] || 0));
     }
     if (before === board.join()) return;
-    add();
-    tone(290);
+    const born = add();
+    sfx(joined ? "pick" : "move");
     draw();
+    animate(trips, born);
     if (board.includes(2048) && !reached) {
       reached = true;
       window.pixelportClear("2048 tile reached");

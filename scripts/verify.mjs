@@ -156,7 +156,18 @@ try {
       );
     let f = await open(id);
     if (["snake", "blocks", "star", "sunset"].includes(id)) {
-      await f.locator("#start").click();
+      // The window fills with the game and the bar names its keys.
+      assert.deepEqual(
+        await page.locator("#play-dialog").evaluate((d) => [d.offsetWidth, d.offsetHeight]),
+        await page.evaluate(() => [innerWidth, innerHeight]),
+      );
+      assert.ok(await page.locator("#control-hint kbd").count());
+      // The start card appears once the scenery has loaded.
+      await f.locator("#overlay-keys kbd").first().waitFor();
+      // Any key starts, even when the Start button no longer has focus.
+      await f.locator("#start").evaluate((button) => button.blur());
+      await page.keyboard.press(id === "snake" ? "ArrowUp" : "Enter");
+      await f.locator("#overlay").waitFor({ state: "hidden" });
       const screen = () => f.locator("canvas").evaluate((el) => el.toDataURL());
       const a = await screen();
       await page.keyboard.press(id === "blocks" ? "Space" : "ArrowRight");
@@ -180,11 +191,13 @@ try {
         .getByRole("button", { name: "Resume game", exact: true })
         .click();
     } else if (id === "cards") {
-      await f.getByRole("button", { name: "Flip top card in column 1", exact: true }).waitFor();
-      assert.equal(await f.locator(".tableau .flippable").count(), 7);
-      assert.equal(await f.locator(".tableau .playing-card:not(.back)").count(), 0);
+      // A new deal arrives with its seven top cards already face up.
+      await f.locator(".tableau .pile").first().waitFor();
+      assert.equal(await f.locator(".tableau .flippable").count(), 0);
+      assert.equal(await f.locator(".tableau .playing-card:not(.back)").count(), 7);
       await f.getByRole("button", { name: /Draw from stock/ }).click();
       assert.equal(await f.locator("#metric").textContent(), "Moves  1");
+      assert.equal(await f.locator('[data-destination="waste"].back').count(), 0);
       await f.getByRole("button", { name: "Undo", exact: true }).click();
       assert.equal(await f.locator("#metric").textContent(), "Moves  0");
       await f.getByRole("button", { name: "Hint", exact: true }).click();
@@ -193,6 +206,14 @@ try {
       const column = f.locator('.board button[data-column="4"][tabindex="0"]');
       await column.waitFor();
       assert.equal(await f.locator('.board button[tabindex="0"]').count(), 7);
+      // Arrow keys pick the column: the first lands mid-board, the next moves on.
+      await page.keyboard.press("ArrowRight");
+      await page.keyboard.press("ArrowLeft");
+      assert.equal(
+        await f.locator(".board button:focus").getAttribute("data-column"),
+        "3",
+      );
+      await page.keyboard.press("ArrowRight");
       await column.press("Enter");
       await f.locator(".disc.dark").waitFor();
       assert.equal(await f.locator(".disc.light").count(), 1);
@@ -201,13 +222,15 @@ try {
       await f.locator(".disc").nth(5).waitFor();
       assert.equal(await f.locator(".disc").count(), 6);
     } else if (id === "blackjack") {
-      await f.getByRole("button", { name: "Deal hand", exact: true }).click();
+      await f.getByRole("button", { name: "Deal hand", exact: true }).waitFor();
+      await page.keyboard.press("Enter");
+      await f.locator(".hand").first().waitFor();
       if (await f.getByRole("button", { name: "Deal again" }).isVisible())
         await f.getByRole("button", { name: "Deal again" }).click();
       if (
         await f.getByRole("button", { name: "Stand", exact: true }).isVisible()
       )
-        await f.getByRole("button", { name: "Stand", exact: true }).click();
+        await page.keyboard.press("s");
       await f.getByRole("button", { name: "Deal again" }).waitFor();
     } else if (id === "pairs") {
       await f.locator(".board button").nth(0).click();
@@ -238,6 +261,7 @@ try {
     await page.locator("#how").click();
     await page.locator("#pause-copy p").first().waitFor();
     assert.ok(await page.locator("#pause-copy").textContent());
+    assert.ok(await page.locator("#pause-copy .legend kbd").count());
     await page
       .getByRole("button", { name: "Resume game", exact: true })
       .click();
@@ -246,6 +270,86 @@ try {
   console.log(
     "Verified play input and controls in all 10 Pixelport originals.",
   );
+  checking = "controller and shared keys";
+  // A stand-in controller with the standard layout: 0 is A, 1 is B, 9 is
+  // Start and 15 is D-pad right.
+  await page.evaluate(() => {
+    const pad = (window.testPad = { buttons: Array(17).fill(false) });
+    navigator.getGamepads = () => [
+      {
+        connected: true,
+        mapping: "standard",
+        axes: [0, 0, 0, 0],
+        buttons: pad.buttons.map((pressed) => ({ pressed })),
+      },
+    ];
+    dispatchEvent(new Event("gamepadconnected"));
+  });
+  const tap = async (button) => {
+    await page.evaluate((b) => (window.testPad.buttons[b] = true), button);
+    await page.waitForTimeout(90);
+    await page.evaluate((b) => (window.testPad.buttons[b] = false), button);
+    await page.waitForTimeout(90);
+  };
+  // Three racing games share a row whatever the library is sorted by.
+  await page.locator("#search").fill("Racing");
+  const sunsetCard = page.locator('.game-open[data-play="sunset"]');
+  // The arrow keys walk the same grid from a focused card.
+  await sunsetCard.focus();
+  await page.keyboard.press("ArrowRight");
+  if (await sunsetCard.evaluate((card) => card === document.activeElement))
+    await page.keyboard.press("ArrowLeft");
+  assert.ok(
+    await page.evaluate(() => {
+      const play = document.activeElement.dataset.play;
+      return play && play !== "sunset";
+    }),
+    "Arrow keys should move between game cards",
+  );
+  await sunsetCard.focus();
+  await tap(15);
+  let neighbour = await page.evaluate(() => document.activeElement.dataset.play);
+  if (neighbour === "sunset") {
+    await tap(14);
+    neighbour = await page.evaluate(() => document.activeElement.dataset.play);
+  }
+  assert.ok(neighbour && neighbour !== "sunset", "The D-pad should move between game cards");
+  await sunsetCard.focus();
+  await tap(0);
+  const drive = page.frameLocator("#stage iframe");
+  await drive.locator("#overlay-keys").getByText("Ⓐ").waitFor();
+  assert.match(await page.locator("#control-hint").textContent(), /Ⓐ/);
+  await tap(0);
+  await drive.locator("#overlay").waitFor({ state: "hidden" });
+  await tap(9);
+  await page.locator("#pause-layer").waitFor();
+  await tap(1);
+  await page.locator("#pause-layer").waitFor({ state: "hidden" });
+  // Touching the keyboard hands the prompts back to it.
+  await page.keyboard.press("ArrowLeft");
+  await page.waitForFunction(
+    () => !document.querySelector("#control-hint").textContent.includes("Ⓐ"),
+  );
+  const soundWas = await page.locator("#player-sound").getAttribute("aria-pressed");
+  await page.keyboard.press("m");
+  await page.waitForFunction(
+    (was) => document.querySelector("#player-sound").getAttribute("aria-pressed") !== was,
+    soundWas,
+  );
+  await page.keyboard.press("m");
+  await page.keyboard.press("F11");
+  await page.waitForFunction(
+    () => document.querySelector("#expand").getAttribute("aria-pressed") === "true",
+  );
+  await page.keyboard.press("F11");
+  await page.waitForFunction(
+    () => document.querySelector("#expand").getAttribute("aria-pressed") === "false",
+  );
+  await close();
+  await page.evaluate(() => {
+    navigator.getGamepads = () => [];
+  });
+  console.log("Verified controller navigation and play, device prompts, mute and full screen keys.");
   for (const [index, g] of catalog.entries()) {
     checking = g.id;
     const f = await open(g.id);
@@ -327,6 +431,69 @@ try {
       await loaded.waitForFunction(
         () => document.body.dataset.gameState === "inGame" && window.ticks > 1,
       );
+      if (g.id === "flipo") {
+        // Relaxed rules: losing a life starts the stage over and keeps the score.
+        const hearts = f.locator(".stage-hud .lives");
+        const stateNow = () => loaded.evaluate(() => document.body.dataset.gameState);
+        // The scene holds for a beat, then the game begins again from tick zero.
+        const startedOver = () =>
+          loaded.waitForFunction(
+            () => !document.body.classList.contains("spared") && window.ticks > 2,
+          );
+        assert.equal(await hearts.textContent(), "♥♥♥");
+        await loaded.evaluate(() => {
+          window.addScore(7);
+          window.end();
+        });
+        assert.equal(await hearts.textContent(), "♥♥♡");
+        assert.equal(await stateNow(), "inGame");
+        const held = await loaded.evaluate(() => window.ticks);
+        await loaded.evaluate(() => window.end());
+        assert.equal(await hearts.textContent(), "♥♥♡", "One hit costs one life");
+        await startedOver();
+        assert.ok(
+          (await loaded.evaluate(() => window.ticks)) < held + 60,
+          "The stage should restart its clock",
+        );
+        assert.match(
+          await f.locator(".stage-hud strong").textContent(),
+          /^Score ([7-9]|\d\d+)$/,
+          "The score is kept",
+        );
+        await loaded.evaluate(() => window.end());
+        assert.equal(await hearts.textContent(), "♥♡♡");
+        await startedOver();
+        await loaded.evaluate(() => window.end());
+        assert.equal(await stateNow(), "gameOver", "The last life ends the run");
+        // Classic rules end the run on the first hit.
+        await page.evaluate(() => localStorage.setItem("pixelport.arcade.lives", "1"));
+        await loaded.waitForFunction(() => window.ticks > 25);
+        const box = await canvas.boundingBox();
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+        await page.mouse.down();
+        await loaded.waitForFunction(
+          () => document.body.dataset.gameState === "inGame" && window.ticks > 3,
+        );
+        // The press that started the run is still held, and is not a move in it.
+        assert.equal(await loaded.evaluate(() => input.isPressed), false);
+        await page.mouse.up();
+        await loaded.evaluate(() => new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        await page.mouse.down();
+        await loaded.waitForFunction(() => input.isPressed);
+        await page.mouse.up();
+        assert.ok(await hearts.isHidden());
+        await loaded.evaluate(() => window.end());
+        assert.equal(await stateNow(), "gameOver");
+        // Back to the default for a fresh run, which the checks below play.
+        await page.evaluate(() => localStorage.removeItem("pixelport.arcade.lives"));
+        await loaded.waitForFunction(() => window.ticks > 25);
+        await canvas.click({ delay: 50 });
+        await loaded.waitForFunction(
+          () => document.body.dataset.gameState === "inGame" && window.ticks > 1,
+        );
+        assert.equal(await hearts.textContent(), "♥♥♥");
+      }
       if (g.id === "ctower") {
         await page.keyboard.down("Space");
         await page.keyboard.down("a");
@@ -453,8 +620,11 @@ try {
     const piles = [[take(1, 0)], [covered, take(12, 1), take(11, 2)], [take(13, 0)], [], [], [], []];
     const state = { stock: pack, waste: [], piles, foundations: [[], [], [], []], moves: 0 };
     localStorage.setItem("pixelport.table.cards", JSON.stringify({ state, history: [] }));
+    // The gestures below are for players who turn cards over by hand.
+    localStorage.setItem("pixelport.cards.autoflip", "false");
   });
   const cards = await open("cards");
+  assert.equal(await cards.getByRole("checkbox", { name: "Auto-flip" }).isChecked(), false);
   const ace = cards.getByRole("button", { name: "A of spades", exact: true });
   const queen = cards.getByRole("button", { name: "Q of hearts", exact: true });
   const king = cards.getByRole("button", { name: "K of spades", exact: true });
@@ -551,6 +721,65 @@ try {
   assert.equal(await waste.getAttribute("aria-label"), "Flip drawn card");
   await close();
   console.log("Verified Solitaire drags, manual stock and tableau flips, recycling, saved face-down cards, undo and keyboard selection.");
+  checking = "Solitaire automatic handling";
+  const seedDeal = (nearlyWon) =>
+    page.evaluate((nearlyWon) => {
+      const pack = Array.from({ length: 52 }, (_, index) => ({
+        rank: Math.floor(index / 4) + 1, suit: index % 4, up: true,
+      }));
+      const take = (rank, suit) =>
+        pack.splice(pack.findIndex((card) => card.rank === rank && card.suit === suit), 1)[0];
+      const down = (card) => ({ ...card, up: false });
+      let state;
+      if (nearlyWon) {
+        // Two full runs on the table, the low ranks home, the rest in the deck.
+        const piles = [
+          [take(13, 0), take(12, 1), take(11, 2), take(10, 3)],
+          [take(13, 1), take(12, 0), take(11, 3), take(10, 2)],
+          [], [], [], [], [],
+        ];
+        const foundations = [0, 1, 2, 3].map((suit) =>
+          pack.filter((card) => card.suit === suit && card.rank <= 9));
+        state = { piles, foundations, stock: pack.filter((card) => card.rank > 9).map(down) };
+      } else {
+        const piles = [[take(1, 0)], [down(take(7, 3)), take(2, 0)], [], [], [], [], []];
+        state = { piles, foundations: [[], [], [], []], stock: pack.map(down) };
+      }
+      localStorage.setItem("pixelport.table.cards",
+        JSON.stringify({ state: { moves: 0, waste: [], ...state }, history: [] }));
+      localStorage.removeItem("pixelport.cards.autoflip");
+    }, nearlyWon);
+  const reopenCards = async () => {
+    await open("pairs");
+    await close();
+    await open("cards");
+  };
+  await seedDeal(false);
+  await reopenCards();
+  const autoFlip = cards.getByRole("checkbox", { name: "Auto-flip" });
+  assert.ok(await autoFlip.isChecked(), "Cards turn themselves over unless switched off");
+  await ace.dblclick();
+  assert.equal((await readDeal()).foundations[0].length, 1, "Double-click sends a card to its foundation");
+  await cards.getByRole("button", { name: "2 of spades", exact: true }).click({ button: "right" });
+  const sent = await readDeal();
+  assert.equal(sent.foundations[0].length, 2, "Right-click sends a card to its foundation");
+  assert.equal(sent.piles[1][0].up, true, "The uncovered card turns itself over");
+  await stock.click();
+  assert.equal((await readDeal()).waste.at(-1).up, true, "A drawn card arrives face up");
+  await cards.getByRole("button", { name: "Undo", exact: true }).click();
+  await autoFlip.uncheck();
+  await stock.click();
+  assert.equal(await waste.getAttribute("aria-label"), "Flip drawn card");
+  await autoFlip.check();
+  assert.equal((await readDeal()).waste.at(-1).up, true, "Switching Auto-flip on turns the waiting card");
+  await close();
+  // With every card face up, Finish plays the rest: eight from the table and eight from the deck.
+  await seedDeal(true);
+  await reopenCards();
+  await cards.getByRole("button", { name: "Finish", exact: true }).click();
+  await cards.getByRole("heading", { name: "Solitaire complete!", exact: true }).waitFor();
+  await close();
+  console.log("Verified Solitaire auto-flip, double-click and right-click to a foundation, and Finish.");
   checking = "level progression and difficulty";
   await verifyProgress({ page, open, close });
   checking = "restoring a puzzle in a hidden player";

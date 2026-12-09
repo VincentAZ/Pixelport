@@ -119,10 +119,12 @@ function space(text, label) {
   b.setAttribute("aria-label", label);
   return b;
 }
+const flipKey = "pixelport.cards.autoflip";
 export function solitaire({
   table,
   hud,
   tone,
+  sfx,
   message,
   button,
   finish,
@@ -140,7 +142,11 @@ export function solitaire({
         })
       : [],
     selected = null,
-    tip = "";
+    tip = "",
+    finishing = false,
+    // Cards turn themselves over, as in any other Klondike. Players who
+    // like to handle the deck themselves can switch that off.
+    autoFlip = localStorage.getItem(flipKey) !== "false";
   if (!state) {
     const stock = deck();
     const piles = Array.from({ length: 7 }, (_, col) =>
@@ -153,6 +159,55 @@ export function solitaire({
       foundations: [[], [], [], []],
       moves: 0,
     };
+  }
+  const option = document.createElement("label");
+  option.className = "table-option";
+  const flipBox = document.createElement("input");
+  flipBox.type = "checkbox";
+  flipBox.checked = autoFlip;
+  option.append(flipBox, "Auto-flip");
+  option.title = "Turn exposed cards face up automatically";
+  document.querySelector("#metric").after(option);
+  flipBox.onchange = () => {
+    autoFlip = flipBox.checked;
+    window.writeGameSave(flipKey, String(autoFlip));
+    selected = null;
+    tip = "";
+    const turned = expose();
+    persist();
+    draw();
+    showTurned(turned);
+  };
+  // Turn every exposed card face up. Returns what was turned.
+  function expose() {
+    const turned = [];
+    if (!autoFlip && !finishing) return turned;
+    state.piles.forEach((pile, col) => {
+      const top = pile.at(-1);
+      if (top && !top.up) {
+        top.up = true;
+        turned.push({ type: "pile", col, index: pile.length - 1 });
+      }
+    });
+    const drawn = state.waste.at(-1);
+    if (drawn && !drawn.up) {
+      drawn.up = true;
+      turned.push({ type: "waste", col: 0, index: state.waste.length - 1 });
+    }
+    return turned;
+  }
+  function showTurned(turned) {
+    if (reducedMotion.matches) return;
+    for (const ref of turned) {
+      const face = cardAt(ref);
+      if (!face) continue;
+      face.classList.add("turning");
+      face.addEventListener(
+        "animationend",
+        () => face.classList.remove("turning"),
+        { once: true },
+      );
+    }
   }
   function source(ref) {
     if (ref.type === "pile") return state.piles[ref.col];
@@ -249,10 +304,12 @@ export function solitaire({
     state.moves++;
     selected = null;
     tip = "";
-    tone(500);
+    const turned = expose();
+    sfx(type === "foundation" ? "pick" : "place");
     persist();
     draw();
     origins.forEach((origin, i) => glide(cardAt({ type, col, index: start + i }), origin));
+    showTurned(turned);
     if (state.foundations.every((p) => p.length === 13))
       finish(
         "Solitaire complete!",
@@ -261,7 +318,48 @@ export function solitaire({
       );
     return true;
   }
+  // Send a card where it can go without making the player carry it:
+  // its foundation first, then the first column that takes it.
+  function sendAway(ref, foundationOnly) {
+    if (ref.type === "foundation") return false;
+    const run = source(ref).slice(ref.index);
+    if (!allowedRun(run)) return false;
+    const targets = [];
+    if (run.length === 1) targets.push(["foundation", run[0].suit]);
+    if (!foundationOnly) {
+      const columns = state.piles.map((_, col) => col);
+      // A king that already heads a column gains nothing from an empty one.
+      const settled = ref.type === "pile" && ref.index === 0;
+      targets.push(
+        ...columns.filter((col) => state.piles[col].length).map((col) => ["pile", col]),
+        ...(settled
+          ? []
+          : columns.filter((col) => !state.piles[col].length).map((col) => ["pile", col])),
+      );
+    }
+    for (const [type, col] of targets)
+      if (legal(ref, type, col)) {
+        selected = ref;
+        return move(type, col);
+      }
+    return false;
+  }
+  let lastPick = { time: 0 };
   function activate(ref) {
+    const again =
+      lastPick.type === ref.type &&
+      lastPick.col === ref.col &&
+      lastPick.index === ref.index &&
+      performance.now() - lastPick.time < 420;
+    lastPick = { ...ref, time: performance.now() };
+    if (again) {
+      lastPick.time = 0;
+      selected = null;
+      if (sendAway(ref)) return;
+      tip = "That card has nowhere to go yet.";
+      draw();
+      return;
+    }
     if (selected && ref.type !== "waste" && move(ref.type, ref.col)) return;
     const list = source(ref).slice(ref.index);
     if (!allowedRun(list)) {
@@ -281,6 +379,14 @@ export function solitaire({
   }
   function bind(b, ref) {
     b.onclick = () => activate(ref);
+    b.oncontextmenu = (e) => {
+      e.preventDefault();
+      selected = null;
+      if (!sendAway(ref, true)) {
+        tip = "That card cannot go to a foundation yet.";
+        draw();
+      }
+    };
     b.setAttribute("aria-pressed", "false");
     if (
       selected?.type === ref.type &&
@@ -435,7 +541,7 @@ export function solitaire({
     selected = null;
     const drawn = state.stock.pop();
     if (drawn) {
-      drawn.up = false;
+      drawn.up = autoFlip || finishing;
       state.waste.push(drawn);
     } else {
       state.stock = state.waste.reverse();
@@ -443,11 +549,41 @@ export function solitaire({
       state.waste = [];
     }
     state.moves++;
-    tip = drawn ? "Click the drawn card to flip it." : "";
-    tone(280);
+    tip = drawn && !drawn.up ? "Click the drawn card to flip it." : "";
+    sfx("deal");
     persist();
     draw();
     if (drawn) glide(cardAt({ type: "waste" }), origin);
+  }
+  // With every card face up the rest is bookkeeping, so offer to play it.
+  const canFinish = () =>
+    state.piles.every((pile) => pile.every((card) => card.up)) &&
+    !state.foundations.every((pile) => pile.length === 13);
+  function autoFinish() {
+    if (finishing || !canFinish()) return;
+    finishing = true;
+    let budget = 700;
+    (function step() {
+      if (window.pixelportPaused) return setTimeout(step, 200);
+      if (!canFinish() || !budget--) {
+        finishing = false;
+        return;
+      }
+      const tops = state.piles
+        .map((pile, col) => ({ type: "pile", col, index: pile.length - 1 }))
+        .filter((ref) => ref.index >= 0);
+      if (state.waste.length)
+        tops.push({ type: "waste", col: 0, index: state.waste.length - 1 });
+      expose();
+      const next = tops.find((ref) =>
+        legal(ref, "foundation", source(ref)[ref.index].suit),
+      );
+      if (next) {
+        selected = next;
+        move("foundation", source(next)[next.index].suit);
+      } else stockDraw(table.querySelector(".card-top > :first-child").getBoundingClientRect());
+      setTimeout(step, 70);
+    })();
   }
   function bindFlip(b, ref, label) {
     b.classList.add("flippable");
@@ -459,7 +595,7 @@ export function solitaire({
       state.moves++;
       selected = null;
       tip = "";
-      tone(400);
+      sfx("turn");
       persist();
       draw();
       const face = cardAt(ref);
@@ -618,7 +754,12 @@ export function solitaire({
     });
     table.append(tableau);
     message(
-      tip || "Click an exposed card to flip it. Drag face-up cards to move them.",
+      tip ||
+        (canFinish()
+          ? "Every card is face up. Press Finish to play out the rest."
+          : autoFlip
+            ? "Drag cards to move them. Double-click sends a card where it fits."
+            : "Click an exposed card to flip it. Drag face-up cards to move them."),
     );
     const actions = document.createElement("div");
     actions.className = "actions";
@@ -628,16 +769,21 @@ export function solitaire({
         state = JSON.parse(history.pop());
         selected = null;
         tip = "";
+        // A position saved while flipping by hand may have a card waiting.
+        const turned = expose();
         persist();
         draw();
+        showTurned(turned);
       },
       "action secondary",
     );
-    undo.disabled = !history.length;
+    undo.disabled = !history.length || finishing;
     actions.append(undo, button("Hint", hint, "action secondary"));
+    if (canFinish() && !finishing) actions.append(button("Finish", autoFinish));
     table.append(actions);
     tableau.scrollTop = scrollTop;
   }
+  expose();
   draw();
   persist();
 }
@@ -650,6 +796,7 @@ export function twentyOne({
   table,
   hud,
   tone,
+  sfx,
   button,
   message,
   save,
@@ -688,7 +835,7 @@ export function twentyOne({
     } else state.result = "Dealer wins the hand.";
     state.result += " Difficulty · " + opponent.name;
     state.hands++;
-    tone(y <= 21 && (d > 21 || y > d) ? 640 : 300);
+    sfx(y <= 21 && (d > 21 || y > d) ? "win" : y === d ? "place" : "lose");
     draw();
   }
   function stand() {
@@ -756,7 +903,7 @@ export function twentyOne({
       actions.append(
         button("Hit", () => {
           state.you.push(state.pack.pop());
-          tone(440);
+          sfx("deal");
           if (total(state.you) > 21) settle();
           else if (total(state.you) === 21) stand();
           else draw();
@@ -788,6 +935,31 @@ export function twentyOne({
   opponent.onChange = () => {
     if (!state) readyToDeal();
   };
+  // H hits, S stands and Enter deals. Space (a controller's A) takes
+  // whichever of those is the main action right now.
+  addEventListener("keydown", (e) => {
+    if (
+      window.pixelportPaused ||
+      e.repeat ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.altKey ||
+      e.target.matches("input")
+    )
+      return;
+    const actions = [...table.querySelectorAll(".action:enabled")];
+    const named = (label) => actions.find((b) => b.textContent === label);
+    const key = e.key.toLowerCase();
+    let pick;
+    if (key === "h") pick = named("Hit");
+    else if (key === "s") pick = named("Stand");
+    else if (e.target.closest("button")) return;
+    else if (key === "enter") pick = named("Deal hand") || named("Deal again");
+    else if (key === " ") pick = actions[0];
+    if (!pick) return;
+    e.preventDefault();
+    pick.click();
+  });
   if (state) draw();
   else readyToDeal();
 }

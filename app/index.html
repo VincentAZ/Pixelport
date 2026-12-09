@@ -20,7 +20,7 @@
       </button>
       <nav>
         <div class="nav-group">
-          <h2>WORKSPACE</h2>
+          <h2>LIBRARY</h2>
           <div id="nav-main"></div>
         </div>
         <div class="nav-group">
@@ -119,6 +119,14 @@
     <button id="scrim" aria-label="Close navigation" hidden></button>
     <dialog id="play-dialog" aria-labelledby="playing-title">
       <div class="player-head">
+        <button
+          id="close-game"
+          class="back"
+          aria-label="Return to library"
+          title="Return to library"
+        >
+          <span data-icon="arrow-left"></span><span>Library</span>
+        </button>
         <div class="player-identity">
           <span id="player-genre-icon"></span>
           <div>
@@ -133,20 +141,14 @@
         </div>
         <div class="player-tools">
           <button id="playing-fav" class="iconbtn"></button
+          ><button id="player-sound" class="iconbtn"></button
           ><button
             id="expand"
             class="iconbtn"
-            aria-label="Expand player"
-            title="Expand player"
+            aria-label="Full screen"
+            title="Full screen (F11)"
           >
-            <span data-icon="expand"></span></button
-          ><button
-            id="close-game"
-            class="iconbtn"
-            aria-label="Return to library"
-            title="Return to library"
-          >
-            <span data-icon="x"></span>
+            <span data-icon="expand"></span>
           </button>
         </div>
       </div>
@@ -161,12 +163,11 @@
         </div>
       </div>
       <div class="game-footer">
-        <button id="how" class="text-button">
-          <span data-icon="circle-help"></span>How to play</button
-        ><span id="control-hint"></span>
+        <div id="control-hint" role="group" aria-label="Controls"></div>
         <span id="clear-notice" role="status" aria-atomic="true" hidden><strong></strong><span></span></span>
-        <div>
-          <button id="player-sound" class="iconbtn"></button
+        <div class="footer-tools">
+          <button id="how" class="text-button">
+            <span data-icon="circle-help"></span>How to play</button
           ><button id="pause" class="text-button">
             <span data-icon="pause"></span>Pause <kbd>Esc</kbd>
           </button>
@@ -191,7 +192,8 @@
             id="name-field"
             maxlength="32"
             autocomplete="off" /></label
-        ><button class="pref-sound" id="pref-sound"></button>
+        ><button class="pref-sound" id="pref-sound"></button
+        ><button class="pref-sound" id="pref-lives"></button>
         <section id="record-summary" aria-label="Player progress">
           <div><strong id="record-level"></strong><span id="record-total"></span></div>
           <progress id="record-bar" max="100" value="0" aria-label="Progress toward next level"></progress>

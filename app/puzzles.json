@@ -10,6 +10,16 @@
       "Click in a square around the edge of the box to send a beam into the box. Possible results are 'H' (the beam hit a ball dead-on and stopped), 'R' (the beam was either reflected back the way it came or there was a ball just to one side of its entry point) or a number appearing in two squares (indicating that the beam entered one of those squares and emerged from the other).",
       "Click in the middle of the box to place your guessed ball positions. When you have placed enough, a green button will appear in the top left; click that to indicate that you think you have the answer. You can also right-click to mark squares as definitely known."
     ],
+    "inputs": [
+      [
+        "Click",
+        "Fire beam or place ball"
+      ],
+      [
+        "Right-click",
+        "Mark square as known"
+      ]
+    ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
   {
@@ -21,6 +31,16 @@
     "help": [
       "Draw horizontal or vertical bridges to link up all the islands. Bridges may be single or double; they may not cross; the islands must all end up connected to each other; the number in each island must match the number of bridges that end at that island (counting double bridges as two). Note that loops of bridges are permitted.",
       "Click on an island and drag left, right, up or down to draw a bridge to the next island in that direction. Do the same again to create a double bridge, and again to remove the bridge if you change your mind. Click on an island without dragging to mark the island as completed once you think you have placed all its bridges."
+    ],
+    "inputs": [
+      [
+        "Drag",
+        "Draw or double a bridge"
+      ],
+      [
+        "Click",
+        "Mark island as complete"
+      ]
     ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
@@ -35,6 +55,16 @@
       "Use the arrow keys to roll the cube, or click the mouse where you want it to roll towards. After every roll, the grid square and cube face that you brought into contact swap their colours, so that a non-blue cube face can pick up a blue square, but a blue face rolled on to a non-blue square puts it down again.",
       "When you have mastered the cube, use the Type menu to select other regular solids!"
     ],
+    "inputs": [
+      [
+        "Click",
+        "Roll cube towards pointer"
+      ],
+      [
+        "Arrows",
+        "Roll the cube"
+      ]
+    ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
   {
@@ -46,6 +76,16 @@
     "help": [
       "Tile the rectangle with dominoes (1×2 rectangles) so that every possible domino appears exactly once (that is, every possible pair of numbers, including doubles).",
       "Click between two adjacent numbers to place or remove a domino. Right-click to place a line between numbers if you think a domino definitely cannot go there. Dominoes light up red if two identical ones appear on the grid."
+    ],
+    "inputs": [
+      [
+        "Click",
+        "Place or remove a domino"
+      ],
+      [
+        "Right-click",
+        "Mark as no domino"
+      ]
     ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
@@ -59,6 +99,16 @@
       "Slide the tiles around the box until they appear in numerical order from the top left, with the hole in the bottom right corner.",
       "Click on a tile to slide it towards the hole."
     ],
+    "inputs": [
+      [
+        "Click",
+        "Slide tile towards the hole"
+      ],
+      [
+        "Arrows",
+        "Slide a tile that way"
+      ]
+    ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
   {
@@ -70,6 +120,24 @@
     "help": [
       "Write a number in every blank square of the grid. When the grid is full, every orthogonally connected group of identical numbers should have an area equal to that number: so 1s always appear alone, 2s in pairs, and so on.",
       "To place a number, click the mouse in a blank square to select it, then type the number you want on the keyboard. You can also drag to select multiple squares, and then type a number to place it in all of them. To erase numbers, select one or more squares in the same way and then press Backspace."
+    ],
+    "inputs": [
+      [
+        "Click",
+        "Select a square"
+      ],
+      [
+        "1–9",
+        "Fill the selected squares"
+      ],
+      [
+        "Drag",
+        "Select several squares"
+      ],
+      [
+        "Backspace",
+        "Erase the selected squares"
+      ]
     ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
@@ -84,6 +152,20 @@
       "Click in a square to flip it and some of its neighbours. The diagram in each square indicates which other squares will flip.",
       "Select one of the 'Random' settings from the Type menu for more varied puzzles."
     ],
+    "inputs": [
+      [
+        "Click",
+        "Flip square and its neighbours"
+      ],
+      [
+        "Arrows",
+        "Move cursor"
+      ],
+      [
+        "Enter",
+        "Flip square at cursor"
+      ]
+    ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
   {
@@ -95,6 +177,20 @@
     "help": [
       "Try to get the whole grid to be the same colour within the given number of moves, by repeatedly flood-filling the top left corner in different colours.",
       "Click in a square to flood-fill the top left corner with that square's colour."
+    ],
+    "inputs": [
+      [
+        "Click",
+        "Flood with that square's colour"
+      ],
+      [
+        "Arrows",
+        "Move cursor"
+      ],
+      [
+        "Enter",
+        "Flood with colour under cursor"
+      ]
     ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
@@ -109,6 +205,16 @@
       "Every region should have two-way rotational symmetry, should contain exactly one dot which is in its centre, and should contain no lines separating two of its own squares from each other. A region satisfying all of these requirements will be automatically highlighted.",
       "Click on a grid edge to add or remove a line. Right-click on a dot and drag the mouse to place an arrow in a grid square pointing to that dot, to indicate that you think that square must belong in the same region as that dot. Right-drag an existing arrow to move it, or drop it off the edge of the grid to remove it."
     ],
+    "inputs": [
+      [
+        "Click",
+        "Add or remove a line"
+      ],
+      [
+        "Right-drag",
+        "Drag arrow from a dot"
+      ]
+    ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
   {
@@ -120,6 +226,16 @@
     "help": [
       "Try to guess the hidden combination of colours. You will be given limited information about each guess you make, enabling you to refine the next guess.",
       "Drag from the colours on the left into the topmost unfilled row to make a guess; then click on the small circles to submit that guess. The small circles give you your feedback: black pegs indicate how many of the colours you guessed were the right colour in the right place, and white pegs indicate how many of the rest were the right colours but in the wrong place."
+    ],
+    "inputs": [
+      [
+        "Drag",
+        "Add colour to your guess"
+      ],
+      [
+        "Click",
+        "Submit guess via small circles"
+      ]
     ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
@@ -134,6 +250,20 @@
       "Use the numeric keypad to slide the ball horizontally, vertically or diagonally. Alternatively, click on the grid to make the ball move towards where you clicked.",
       "If you hit a mine and explode, you can select Undo from the Game menu and continue playing; the game will track how many times you died."
     ],
+    "inputs": [
+      [
+        "Click",
+        "Slide ball towards pointer"
+      ],
+      [
+        "Numpad",
+        "Slide ball in eight directions"
+      ],
+      [
+        "U",
+        "Undo after hitting a mine"
+      ]
+    ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
   {
@@ -147,6 +277,24 @@
       "To place a number, click in a square to select it, then type the number on the keyboard. To erase a number, click to select a square and then press Backspace.",
       "Right-click in a square and then type a number to add or remove the number as a pencil mark, indicating numbers that you think might go in that square."
     ],
+    "inputs": [
+      [
+        "Click",
+        "Select a square"
+      ],
+      [
+        "1–9",
+        "Fill in a number"
+      ],
+      [
+        "Right-click",
+        "Select for pencil marks"
+      ],
+      [
+        "Backspace",
+        "Erase the number"
+      ]
+    ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
   {
@@ -158,6 +306,16 @@
     "help": [
       "Place light bulbs in the grid so as to light up all the blank squares. A light illuminates its own square and all the squares in the same row or column unless blocked by walls (black squares). Lights may not illuminate each other. Each numbered square must be orthogonally adjacent to exactly the given number of lights.",
       "Click on a square to place or remove a light. Right-click to place a dot indicating that you think there is no light in that square."
+    ],
+    "inputs": [
+      [
+        "Click",
+        "Place or remove a bulb"
+      ],
+      [
+        "Right-click",
+        "Mark as no bulb"
+      ]
     ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
@@ -171,6 +329,16 @@
       "Form a single closed loop out of the grid edges, in such a way that every numbered square has exactly that many of its edges included in the loop.",
       "Click on a grid edge to mark it as part of the loop (black), and again to return to marking it as undecided (yellow). Right-click on a grid edge to mark it as definitely not part of the loop (faint grey), and again to mark it as undecided again.",
       "When you have mastered the square grid, look in the Type menu for many other types of tiling!"
+    ],
+    "inputs": [
+      [
+        "Click",
+        "Draw or erase loop edge"
+      ],
+      [
+        "Right-click",
+        "Mark edge as unused"
+      ]
     ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
@@ -186,6 +354,16 @@
       "Left-click a domino to toggle it between being empty and being a magnet (the + is placed in the end you click). Right-click to toggle between empty, neutral, and a ?? mark indicating that you're sure it's a magnet but don't yet know which way round it goes.",
       "Left-click a clue to mark it as done (grey it out). To unmark a clue as done, left-click it again."
     ],
+    "inputs": [
+      [
+        "Click",
+        "Place magnet with + here"
+      ],
+      [
+        "Right-click",
+        "Place a neutral domino"
+      ]
+    ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
   {
@@ -198,6 +376,16 @@
       "Colour the map with four colours, so that no two adjacent regions have the same colour. (Regions touching at only one corner do not count as adjacent.) There is a unique colouring consistent with the coloured regions you are already given.",
       "Drag from a coloured region to a blank one to colour the latter the same colour as the former. Drag from outside the grid into a region to erase its colour. (You cannot change the colours of the regions you are given at the start of the game.)",
       "Right-drag from a coloured region to a blank one to add dots marking the latter region as possibly the same colour as the former, or to remove those dots again."
+    ],
+    "inputs": [
+      [
+        "Drag",
+        "Copy colour into blank region"
+      ],
+      [
+        "Right-drag",
+        "Pencil in a possible colour"
+      ]
     ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
@@ -215,6 +403,16 @@
       "As well as playing on a square grid, you can also choose to play the game on a collection of other tilings. Try several and see which you think is most fun. (Beware of tiles that touch at a corner unexpectedly, or in some cases, tiles that nearly touch but not quite.)",
       "If you think you've found a grid which can't be solved without guessing, think harder! Mines was written in 2005, and since it was written, I've had over 50 reports claiming that a grid had two solutions, or required guessing at a safe space to open. None of those reports turned out to be a real bug in the game generation."
     ],
+    "inputs": [
+      [
+        "Click",
+        "Open a cell"
+      ],
+      [
+        "Right-click",
+        "Mark as a mine"
+      ]
+    ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
   {
@@ -226,6 +424,20 @@
     "help": [
       "Colour every square either black or white. Each number indicates how many black squares are in the 3×3 square surrounding the number – including the clue square itself.",
       "Left-click in an empty square to turn it black, or right-click to turn it white. Click again in an already-filled square to cycle it between black and white and empty. You can left- or right-drag to set multiple squares at once."
+    ],
+    "inputs": [
+      [
+        "Click",
+        "Turn square black"
+      ],
+      [
+        "Right-click",
+        "Turn square white"
+      ],
+      [
+        "Drag",
+        "Paint several squares at once"
+      ]
     ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
@@ -241,6 +453,20 @@
       "Squares connected to the middle square are lit up. Aim to light up every square in the grid (not just the endpoint blobs).",
       "When this gets too easy, select a 'wrapping' variant from the Type menu to enable grid lines to run off one edge of the playing area and come back on the opposite edge!"
     ],
+    "inputs": [
+      [
+        "Click",
+        "Rotate tile left"
+      ],
+      [
+        "Right-click",
+        "Rotate tile right"
+      ],
+      [
+        "Shift+Click",
+        "Lock or unlock tile"
+      ]
+    ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
   {
@@ -255,6 +481,20 @@
       "Squares connected to the middle square are lit up. Aim to light up every square in the grid (not just the endpoint blobs).",
       "Connecting across a red barrier line is forbidden. On harder levels, there are fewer barriers, which makes it harder rather than easier!"
     ],
+    "inputs": [
+      [
+        "Click",
+        "Slide a row or column"
+      ],
+      [
+        "Arrows",
+        "Move cursor around the edge"
+      ],
+      [
+        "Enter",
+        "Slide that row or column"
+      ]
+    ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
   {
@@ -266,6 +506,16 @@
     "help": [
       "Draw lines along the grid edges, in such a way that the grid is divided into connected regions, all of the size shown in the status line. Also, each square containing a number should have that many of its edges drawn in.",
       "Click on a grid edge to mark it as a division between regions (black), and again to return to marking it as undecided (yellow). Right-click on a grid edge to mark it as definitely not part of the loop (faint grey), and again to mark it as undecided again."
+    ],
+    "inputs": [
+      [
+        "Click",
+        "Draw or erase a border"
+      ],
+      [
+        "Right-click",
+        "Mark edge as no border"
+      ]
     ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
@@ -279,6 +529,24 @@
       "Fill in the grid with a pattern of black and white squares, so that the numbers in each row and column match the lengths of consecutive runs of black squares.",
       "Left-click in a square to mark it black; right-click (or hold Ctrl while left-clicking) to mark it white. Click and drag along a row or column to mark multiple squares black or white at once. Middle-click (or hold Shift while left-clicking) to return a square to grey (meaning undecided): dragging like that can erase a whole rectangle, not just a row or column."
     ],
+    "inputs": [
+      [
+        "Click",
+        "Mark square black"
+      ],
+      [
+        "Right-click",
+        "Mark square white"
+      ],
+      [
+        "Drag",
+        "Mark several squares at once"
+      ],
+      [
+        "Shift+Click",
+        "Reset square to undecided"
+      ]
+    ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
   {
@@ -290,6 +558,20 @@
     "help": [
       "Draw a single closed loop by connecting together the centres of adjacent grid squares, so that some squares end up as corners, some as straights (horizontal or vertical), and some may be empty. Every square containing a black circle must be a corner not connected directly to another corner; every square containing a white circle must be a straight which is connected to at least one corner.",
       "Drag between squares to draw or undraw pieces of the loop. Alternatively, left-click the edge between two squares to turn it on or off. Right-click an edge to mark it with a cross indicating that you are sure the loop does not go through it."
+    ],
+    "inputs": [
+      [
+        "Drag",
+        "Draw or erase the loop"
+      ],
+      [
+        "Click",
+        "Add or remove one segment"
+      ],
+      [
+        "Right-click",
+        "Cross out an edge"
+      ]
     ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
@@ -303,6 +585,20 @@
       "Jump one peg over another to remove the one you jumped over. Try to remove all but one peg.",
       "Drag a peg into an empty space to make a move. The target space must be exactly two holes away from the starting peg, in an orthogonal direction, and there must be a peg in the hole in between."
     ],
+    "inputs": [
+      [
+        "Drag",
+        "Jump peg over its neighbour"
+      ],
+      [
+        "Arrows",
+        "Move cursor"
+      ],
+      [
+        "Enter",
+        "Select peg, then arrow jumps"
+      ]
+    ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
   {
@@ -314,6 +610,16 @@
     "help": [
       "Colour some squares black, so as to meet the following conditions: No two black squares are orthogonally adjacent. No group of white squares is separated from the rest of the grid by black squares. Each numbered cell can see precisely that many white squares in total by looking in all four orthogonal directions, counting itself. (Black squares block the view. So, for example, a 2 clue must be adjacent to three black squares or grid edges, and in the fourth direction there must be one white square and then a black one beyond it.)",
       "Left-click to colour a square black. Right-click to mark a square with a dot, if you know it should not be black."
+    ],
+    "inputs": [
+      [
+        "Click",
+        "Colour a square black"
+      ],
+      [
+        "Right-click",
+        "Mark square as not black"
+      ]
     ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
@@ -327,6 +633,16 @@
       "Draw lines along the grid edges to divide the grid into rectangles, so that each rectangle contains exactly one numbered square and its area is equal to the number written in that square.",
       "Click and drag from one grid corner to another, or from one square centre to another, to draw a rectangle. You can also drag along a grid line to just draw a line at a time, or just click on a single grid edge to draw or erase it."
     ],
+    "inputs": [
+      [
+        "Drag",
+        "Draw a rectangle"
+      ],
+      [
+        "Click",
+        "Draw or erase one edge"
+      ]
+    ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
   {
@@ -338,6 +654,20 @@
     "help": [
       "Try to empty the playing area completely, by removing connected groups of two or more squares of the same colour. Then try to score as much as possible, by removing large groups at a time instead of small ones.",
       "Click on a coloured square to highlight the rest of its connected group. The status line will print the number of squares selected, and the score you would gain by removing them. Click again to remove the group; other squares will fall down to fill the space, and if you empty a whole column then the other columns will move up. You cannot remove a single isolated square: try to avoid dead-end positions where all remaining squares are isolated."
+    ],
+    "inputs": [
+      [
+        "Click",
+        "Select, then remove a group"
+      ],
+      [
+        "Arrows",
+        "Move cursor"
+      ],
+      [
+        "Enter",
+        "Select, then remove a group"
+      ]
     ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
@@ -352,6 +682,16 @@
       "Left-drag from a square to the square that should follow it, or right-drag from a square to the square that should precede it.",
       "Left-drag a square off the grid to break all links to it. Right-drag a square off the grid to break all links to it and everything else in its connected chain."
     ],
+    "inputs": [
+      [
+        "Drag",
+        "Link to the next square"
+      ],
+      [
+        "Right-drag",
+        "Link to the previous square"
+      ]
+    ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
   {
@@ -363,6 +703,16 @@
     "help": [
       "Black out some of the squares, in such a way that: no number appears twice in any row or column no two black squares are adjacent the white squares form a single connected group (connections along diagonals do not count).",
       "Click in a square to black it out, and again to uncover it. Right-click in a square to mark it with a circle, indicating that you're sure it should not be blacked out."
+    ],
+    "inputs": [
+      [
+        "Click",
+        "Black out a square"
+      ],
+      [
+        "Right-click",
+        "Circle a square to keep"
+      ]
     ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
@@ -376,6 +726,20 @@
       "Slide the grid squares around so that the numbers end up in consecutive order from the top left corner.",
       "Click on the arrows at the edges of the grid to move a row or column left, right, up or down. The square that falls off the end of the row comes back on the other end."
     ],
+    "inputs": [
+      [
+        "Click",
+        "Slide a row or column"
+      ],
+      [
+        "Arrows",
+        "Move the cursor"
+      ],
+      [
+        "Enter",
+        "Switch arrows to sliding"
+      ]
+    ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
   {
@@ -387,6 +751,16 @@
     "help": [
       "Fill in a diagonal line in every grid square so that there are no loops in the grid, and so that every numbered point has that many lines meeting at it.",
       "Left-click in a square to mark it with a \\ ; right-click to mark it with a / . Keep clicking in a square to cycle it between \\ , / and empty."
+    ],
+    "inputs": [
+      [
+        "Click",
+        "Draw a \\ line"
+      ],
+      [
+        "Right-click",
+        "Draw a / line"
+      ]
     ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
@@ -402,6 +776,24 @@
       "Right-click in a square and then type a number to add or remove the number as a pencil mark, indicating numbers that you think might go in that square.",
       "When you master the basic game, try Jigsaw mode (irregularly shaped blocks), X mode (the two main diagonals of the grid must also contain every number once), Killer mode (instead of single-cell clues you are given regions of the grid each of which must add up to a given total, again without reusing any digits), or all of those at once!"
     ],
+    "inputs": [
+      [
+        "Click",
+        "Select a square"
+      ],
+      [
+        "1–9",
+        "Fill in a number"
+      ],
+      [
+        "Right-click",
+        "Select for pencil marks"
+      ],
+      [
+        "Backspace",
+        "Erase the number"
+      ]
+    ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
   {
@@ -414,6 +806,20 @@
       "Place tents in the empty squares in such a way that: no two tents are adjacent, even diagonally the number of tents in each row and column matches the numbers around the edge of the grid it is possible to match tents to trees so that each tree is orthogonally adjacent to its own tent (but may also be adjacent to other tents).",
       "Click in a square to place or remove a tent. Right-click to mark a square as empty (not a tent). Right-click and drag along a row or column to mark many squares at once as empty.",
       "Warning '!' marks appear to indicate adjacent tents. Numbers round the edge of the grid light up red to indicate they do not match the number of tents in the row. Groups of tents light up red to indicate that they have too few trees between them, and vice versa."
+    ],
+    "inputs": [
+      [
+        "Click",
+        "Place or remove a tent"
+      ],
+      [
+        "Right-click",
+        "Mark square as empty"
+      ],
+      [
+        "Right-drag",
+        "Mark several squares as empty"
+      ]
     ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
@@ -429,6 +835,24 @@
       "Right-click in a square and then type a number to add or remove the number as a pencil mark, indicating tower heights that you think might go in that square.",
       "Left-click on a clue to mark it as done (grey it out). To unmark a clue as done, left-click on it again."
     ],
+    "inputs": [
+      [
+        "Click",
+        "Select a square"
+      ],
+      [
+        "1–9",
+        "Build tower of that height"
+      ],
+      [
+        "Right-click",
+        "Select for pencil marks"
+      ],
+      [
+        "Backspace",
+        "Erase the tower"
+      ]
+    ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
   {
@@ -443,6 +867,24 @@
       "Left-click in a square to add a colour indicator showing that you know the square must contain a track, even if you don't know which edges it crosses yet. Right-click in a square to add a cross indicating it contains no track segment.",
       "Left- or right-drag between squares to lay a straight line of is-track or is-not-track indicators, useful for filling in rows or columns to match the clue."
     ],
+    "inputs": [
+      [
+        "Click",
+        "Lay track between two squares"
+      ],
+      [
+        "Right-click",
+        "Mark as no track"
+      ],
+      [
+        "Drag",
+        "Mark several squares as track"
+      ],
+      [
+        "Right-drag",
+        "Mark several as no track"
+      ]
+    ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
   {
@@ -455,6 +897,16 @@
       "Rotate square sections of the grid to arrange the squares into numerical order starting from the top left.",
       "In the basic game, you rotate a 2×2 square section. Left-click in the centre of that section (i.e. on a corner point between four squares) to rotate the whole section anticlockwise. Right-click to rotate the section clockwise.",
       "When you master the basic game, go to the Type menu to try it with larger rotating groups (for a 3×3 group you must click in the centre of a square to rotate the block around it). Or select the 'orientable' mode in which every square must end up the right way round as well as in the right place. Or both!"
+    ],
+    "inputs": [
+      [
+        "Click",
+        "Rotate block left"
+      ],
+      [
+        "Right-click",
+        "Rotate block right"
+      ]
     ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
@@ -470,6 +922,24 @@
       "Right-click in a square and then type a letter to add or remove the monster as a pencil mark, indicating monsters that you think might go in that square.",
       "Left-click on a clue to mark it as done (grey it out). To unmark a clue as done, left-click on it again."
     ],
+    "inputs": [
+      [
+        "Click",
+        "Select a square"
+      ],
+      [
+        "A–Z",
+        "Place ghost, vampire or zombie"
+      ],
+      [
+        "Right-click",
+        "Select for pencil marks"
+      ],
+      [
+        "Backspace",
+        "Erase the monster"
+      ]
+    ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
   {
@@ -483,6 +953,24 @@
       "To place a number, click in a square to select it, then type the number on the keyboard. To erase a number, click to select a square and then press Backspace.",
       "Right-click in a square and then type a number to add or remove the number as a pencil mark, indicating numbers that you think might go in that square."
     ],
+    "inputs": [
+      [
+        "Click",
+        "Select a square"
+      ],
+      [
+        "1–9",
+        "Fill in a number"
+      ],
+      [
+        "Right-click",
+        "Select for pencil marks"
+      ],
+      [
+        "Backspace",
+        "Erase the number"
+      ]
+    ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
   {
@@ -495,6 +983,20 @@
       "Colour every square either black or white, in such a way that: no three consecutive squares, horizontally or vertically, are the same colour each row and column contains the same number of black and white squares.",
       "Left-click in an empty square to turn it black, or right-click to turn it white. Click again in an already-filled square to cycle it between black and white and empty; middle-click to reset any square to empty."
     ],
+    "inputs": [
+      [
+        "Click",
+        "Turn square black"
+      ],
+      [
+        "Right-click",
+        "Turn square white"
+      ],
+      [
+        "Middle-click",
+        "Reset square to empty"
+      ]
+    ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   },
   {
@@ -506,6 +1008,20 @@
     "help": [
       "Move the points around so that none of the lines cross.",
       "Click on a point and drag it to move it."
+    ],
+    "inputs": [
+      [
+        "Drag",
+        "Move a point"
+      ],
+      [
+        "Arrows",
+        "Move between points"
+      ],
+      [
+        "Enter",
+        "Pick up or drop point"
+      ]
     ],
     "credit": "Simon Tatham’s Portable Puzzle Collection"
   }

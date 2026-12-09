@@ -24,19 +24,36 @@ The library also groups games by genre. Choose **All games → Arcade** for the 
 
 ## At the controls
 
-In **Pocket Solitaire**, click an exposed card to turn it over. Click the deck or drag its top card to the waste pile to draw face down. Drag a face-up card or a whole run to move it. [Watch the card movements](docs/screenshots/pocket-solitaire.mp4)
+A game fills the whole window. The bar along the bottom always shows the keys or mouse buttons the current game listens for, and the start card repeats them. Press any key, or click anywhere, to begin. After a run ends, `Enter` plays again.
+
+| Key | What it does |
+| --- | --- |
+| `Esc` | Pause, with Restart, How to play and Back to library |
+| `F11` | Full screen. `F` also works in the arcade and table games |
+| `M` | Mute, in the arcade and table games |
+| Arrow keys | In the library, move between games once one has focus. `Enter` plays it |
+
+A controller that reports the standard layout works too. Use the D-pad or left stick to move through the library and menus, `A` to choose, `B` to go back and `Start` to pause. In a game the prompt bar switches to controller buttons as soon as you press one. Controller play has been checked with a simulated controller, not yet with a physical one. Games that follow the mouse pointer, including Pocket Solitaire and most of the puzzles, still need a mouse.
+
+The 50 ABA arcade games give each run **three lives**. Lose one and the playfield blinks, then the stage starts over with your score kept. The click or key that starts a run does not count as your first move. For the original rules, where the first hit ends the run, open your profile and set **Arcade lives** to **1 · Classic**. Relaxed and Classic keep separate personal bests.
+
+In **Pocket Solitaire**, cards turn themselves over. Click the deck to draw, and drag a card or a whole run to move it. Double-click a card to send it wherever it fits, or right-click to send it to its foundation. Once every card is face up, **Finish** plays out the rest. To turn cards over by hand instead, switch off **Auto-flip** above the table. [Watch the card movements with Auto-flip off](docs/screenshots/pocket-solitaire.mp4)
+
+In **Block Party**, hold `←` or `→` to slide, press `↑` or `X` to rotate and `Z` to rotate back, hold `↓` to fall faster, and press `Space` to drop. `C` holds a piece for later. A piece that lands can still be nudged for a moment before it locks.
+
+In **Four in a Row**, **Reversi** and **Memory Garden** you can click, or move with the arrow keys and press `Enter`. In **Twenty One**, `H` hits, `S` stands and `Enter` deals.
 
 | Sunset Drive | C Tower |
 | --- | --- |
 | ![A violet coupe approaching traffic on the mountain highway in Sunset Drive](docs/screenshots/sunset-drive.png) | ![A climber dodging ledges on the art deco skyscraper in C Tower](docs/screenshots/c-tower.png) |
-| Steer with the arrow keys. Reach the finish before the clock runs out. | Hold to climb faster. Release to slow down as a ledge comes around. |
+| Steer with `←` and `→`, boost with `↑` and brake with `↓`. Reach the finish before the clock runs out. | Hold to climb faster. Release to slow down as a ledge comes around. |
 
 | Pocket Solitaire | Net |
 | --- | --- |
 | ![A live Klondike deal with a card drawn from stock and seven tableau columns](docs/screenshots/pocket-solitaire.png) | ![A partially connected Net puzzle with a central power source and rotatable wire tiles](docs/screenshots/net.png) |
-| Drag a card or run onto a legal pile, or select the card and its destination. Undo a move or ask for a hint. | Rotate the tiles until every terminal connects to the power source. |
+| Drag a card or run onto a legal pile, or double-click to send it. Undo a move or ask for a hint. | Rotate the tiles until every terminal connects to the power source. |
 
-Open **How to play** inside any game for its controls. Press `Esc` to pause. Returning to the library suspends the current game until you switch games or quit. Puzzle boards and original table games also resume after restarting Pixelport. Favorites, play history, sound settings, and arcade personal bests stay in your local profile.
+Open **How to play** inside any game for the full rules. Returning to the library suspends the current game until you switch games or quit. Puzzle boards and original table games also resume after restarting Pixelport. Favorites, play history, sound settings, and arcade personal bests stay in your local profile.
 
 ## Install on Linux
 

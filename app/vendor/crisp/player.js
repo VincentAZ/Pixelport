@@ -7,10 +7,49 @@ if (!game) throw Error("Unknown arcade game");
 
 const hud = document.querySelector(".stage-hud");
 const card = document.querySelector("#run-card");
-const bestKey = "pixelport.best." + id;
-let bestScore = Math.max(0, Number(localStorage.getItem(bestKey)) || 0);
+// Relaxed play gives a run three lives: losing one starts the stage over with
+// the score kept. Classic is the original rule, where the first hit ends the
+// run. Each keeps its own personal best, since one is much easier to raise.
+const classicRules = () => localStorage.getItem("pixelport.arcade.lives") === "1";
+// A run keeps the rules it started under, even if the setting changes while
+// it is suspended in the library.
+let runIsClassic = classicRules();
+const bestKeyFor = () => "pixelport.best" + (runIsClassic ? "." : "3.") + id;
+const readBest = () =>
+  Math.max(0, Number(localStorage.getItem(bestKeyFor())) || 0);
+const hearts = hud.querySelector(".lives");
+let bestScore = readBest();
 let stage = 1;
 let lastRun;
+let lives = 1,
+  fullLives = 1;
+function showLives() {
+  hearts.hidden = fullLives === 1;
+  hearts.textContent = "♥".repeat(lives) + "♡".repeat(fullLives - lives);
+  hearts.setAttribute("aria-label", lives + " of " + fullLives + " lives");
+}
+function newRun() {
+  runIsClassic = classicRules();
+  fullLives = lives = runIsClassic ? 1 : 3;
+  bestScore = readBest();
+  document.body.classList.remove("spared");
+  showLives();
+}
+window.arcadeLives = {
+  // The engine asks when a game tries to end the run. True means a life was
+  // spent instead, and the engine will start the stage over.
+  spend() {
+    if (lives <= 1) return false;
+    lives--;
+    showLives();
+    document.body.classList.add("spared");
+    return true;
+  },
+  // The stage has started over.
+  back() {
+    document.body.classList.remove("spared");
+  },
+};
 const target = (stage) => (game.stagePoints * stage * (stage + 1)) / 2;
 
 window.pixelportScore = (score) => {
@@ -45,19 +84,26 @@ function summary() {
     ? "Score " + lastRun.score + " · Personal best " + lastRun.best
     : game.controls;
   const targetText =
-    lastRun?.stage > 0
+    (lastRun?.stage > 0
       ? "Stage " + lastRun.stage + " cleared"
-      : "Reach " + game.stagePoints + " points to clear Stage 1";
+      : "Reach " + game.stagePoints + " points to clear Stage 1") +
+    ((lastRun ? runIsClassic : classicRules())
+      ? " · Classic, one life"
+      : " · Three lives");
   document.querySelector("#run-stage").textContent = targetText;
-  document.querySelector("#run-key").textContent = lastRun
-    ? "Click or press Space to play again"
-    : "Click or press Space to play";
+  const onPad = window.pixelportDevice === "pad";
+  document.querySelector("#run-key").textContent =
+    (onPad ? "Press Ⓐ to play" : "Click or press Space to play") +
+    (lastRun ? " again" : "");
 }
+window.addEventListener("arcadedevice", () => {
+  if (!card.hidden) summary();
+});
 window.pixelportEndRun = (score) => {
   if (window.isReplaying) return;
   const points = Math.floor(score);
-  const best = Math.max(Number(localStorage.getItem(bestKey)) || 0, points);
-  window.writeGameSave(bestKey, best);
+  const best = Math.max(readBest(), points);
+  window.writeGameSave(bestKeyFor(), best);
   bestScore = best;
   lastRun = { score: points, best, stage: stage - 1 };
   summary();
@@ -67,7 +113,9 @@ window.pixelportState = (state) => {
   if (state === "inGame" && previous !== "rewind") {
     stage = 1;
     lastRun = null;
+    newRun();
   }
+  if (state !== "inGame") document.body.classList.remove("spared");
   document.body.dataset.gameState = state;
   card.hidden = state !== "gameOver" && state !== "title";
   hud.hidden = state !== "inGame";

@@ -2023,6 +2023,9 @@ l l l
     let isPressed = false;
     let isJustPressed = false;
     let isJustReleased = false;
+    // Pixelport: the press that starts a run is not a move in it. Until that
+    // button comes back up, the game sees nothing held and nothing released.
+    let isStartPressHeld = false;
     function init$3(onInputDownOrUp) {
         init$5({
             onKeyDown: onInputDownOrUp,
@@ -2040,6 +2043,14 @@ l l l
         isPressed = isPressed$2 || isPressed$1;
         isJustPressed = !wasPressed && (isJustPressed$2 || isJustPressed$1);
         isJustReleased = !isPressed && (isJustReleased$2 || isJustReleased$1);
+        if (isStartPressHeld) {
+            isStartPressHeld = isPressed;
+            isPressed = isJustPressed = isJustReleased = false;
+        }
+    }
+    function holdStartPress() {
+        isStartPressHeld = isPressed;
+        isPressed = isJustPressed = isJustReleased = false;
     }
     function clearJustPressed() {
         clearJustPressed$2();
@@ -2682,7 +2693,23 @@ l l l
     function rnds(lowOrHigh = 1, high) {
         return random.get(lowOrHigh, high) * random.getPlusOrMinus();
     }
+    // Pixelport: a spent life holds the scene for a beat, then the run starts
+    // over with its score kept. It comes back through the same door a new run
+    // uses (tick zero), so every game returns in a state it knows how to play.
+    let respawnIn = 0;
+    // What the earlier lives of this run scored. A game's own score starts
+    // again with each stage, so the total is kept here rather than trusted to
+    // the game, which may set its score outright instead of adding to it.
+    let carriedScore = 0;
     function end(_gameOverText = "GAME OVER") {
+        if (state === "inGame" && !exports.isReplaying) {
+            if (respawnIn > 0)
+                return;
+            if (window.arcadeLives?.spend()) {
+                respawnIn = 45;
+                return;
+            }
+        }
         gameOverText = _gameOverText;
         if (isShowingTime) {
             exports.time = undefined;
@@ -2925,6 +2952,19 @@ l l l
         }
     }
     function _update() {
+        if (respawnIn > 0) {
+            // Nothing moves and nothing is cleared, so the moment stays on screen.
+            if (--respawnIn === 0) {
+                carriedScore += exports.score;
+                exports.score = 0;
+                exports.ticks = 0;
+                holdStartPress();
+                init$1();
+                scoreBoards = [];
+                window.arcadeLives?.back();
+            }
+            return;
+        }
         exports.df = exports.difficulty = exports.ticks / 3600 + 1;
         exports.tc = exports.ticks;
         const wasPlaying = state === "inGame";
@@ -2956,13 +2996,16 @@ l l l
         }
         const justEnded = wasPlaying && state === "gameOver";
         if ((state === "inGame" || justEnded) && (justEnded || Math.floor(prevScore) !== Math.floor(exports.score) || exports.ticks <= 1))
-            window.pixelportScore?.(exports.score);
-        if (justEnded) window.pixelportEndRun?.(exports.score);
+            window.pixelportScore?.(carriedScore + exports.score);
+        if (justEnded) window.pixelportEndRun?.(carriedScore + exports.score);
     }
     function initInGame() {
         state = "inGame";
         window.pixelportState?.(state);
         exports.ticks = -1;
+        respawnIn = 0;
+        carriedScore = 0;
+        holdStartPress();
         init$1();
         const s = Math.floor(exports.score);
         if (s > hiScore) {

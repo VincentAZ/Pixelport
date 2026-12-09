@@ -74,6 +74,15 @@ function createWindow() {
     }, 120);
   });
   window.on("focus", () => clearTimeout(blurTimer));
+  // The window manager can also leave full screen; keep the button honest.
+  for (const [event, state] of [
+    ["enter-full-screen", true],
+    ["leave-full-screen", false],
+  ])
+    window.on(event, () => {
+      if (!window.isDestroyed())
+        window.webContents.send("arcade:fullscreen", state);
+    });
   window.on("closed", () => clearTimeout(blurTimer));
   mainWindow.on("close", () => {
     const { width, height } = mainWindow.getNormalBounds();
@@ -134,6 +143,19 @@ if (!app.requestSingleInstanceLock()) {
     );
     Menu.setApplicationMenu(null);
     ipcMain.handle("arcade:version", () => app.getVersion());
+    // Games ask for the whole screen; only the library page may switch it.
+    ipcMain.handle("arcade:fullscreen", (event, value) => {
+      if (
+        !mainWindow ||
+        event.senderFrame !== mainWindow.webContents.mainFrame ||
+        event.senderFrame.url.split("#")[0] !== origin + "/index.html"
+      )
+        return false;
+      const next =
+        typeof value === "boolean" ? value : !mainWindow.isFullScreen();
+      mainWindow.setFullScreen(next);
+      return next;
+    });
     ipcMain.on("arcade:mute", (event, value) => {
       if (
         event.senderFrame === mainWindow?.webContents.mainFrame &&

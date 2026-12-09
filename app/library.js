@@ -2,6 +2,7 @@ import { games, collections, genreColors, genreIcons } from "./catalog.js";
 import { icon } from "./icons.js";
 import { showProfileRecords } from "./progress.js";
 import { initPlayer } from "./player-shell.js";
+import { moveFocus } from "./gamepad.js";
 
 const $ = (selector) => document.querySelector(selector);
 const read = (key, fallback) => {
@@ -285,6 +286,7 @@ function toggleMute() {
 const player = initPlayer({
   isFavorite: (id) => favorites.has(id),
   toggleFavorite,
+  toggleMute,
   onSaveError: showSaveWarning,
   gameStarted: (g) => {
     recently = [g.id, ...recently.filter((id) => id !== g.id)];
@@ -358,6 +360,31 @@ for (const mode of ["grid", "list"])
     write("layout", mode);
     renderCards();
   };
+// Arcade runs start with three lives unless the player asks for the
+// original one-hit rules. A game reads this at the start of each run.
+let arcadeLives = read("arcade.lives", 3) === 1 ? 1 : 3;
+function syncLives() {
+  const b = $("#pref-lives");
+  b.innerHTML =
+    icon("heart") +
+    "Arcade lives<strong>" +
+    (arcadeLives === 1 ? "1 · Classic" : "3 · Relaxed") +
+    "</strong>";
+  b.setAttribute(
+    "aria-label",
+    arcadeLives === 1
+      ? "Arcade lives: 1, Classic. Switch to 3 lives."
+      : "Arcade lives: 3, Relaxed. Switch to 1 life.",
+  );
+  b.title =
+    "Relaxed gives each arcade run three lives. Classic ends a run on the first hit.";
+}
+$("#pref-lives").onclick = () => {
+  arcadeLives = arcadeLives === 1 ? 3 : 1;
+  write("arcade.lives", arcadeLives);
+  syncLives();
+};
+syncLives();
 $("#sound").onclick = toggleMute;
 $("#player-sound").onclick = toggleMute;
 $("#pref-sound").onclick = toggleMute;
@@ -425,6 +452,19 @@ $("#credits").addEventListener("toggle", () => {
 });
 addEventListener("keydown", (e) => {
   if (document.querySelector("dialog[open]")) return;
+  // Once focus is on a card or a button, the arrow keys walk between them.
+  // With nothing focused they keep scrolling the page.
+  if (
+    e.key.startsWith("Arrow") &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    !e.altKey &&
+    e.target.closest?.("button")
+  ) {
+    e.preventDefault();
+    moveFocus(e.key);
+    return;
+  }
   if (
     (e.key === "/" &&
       !["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) ||

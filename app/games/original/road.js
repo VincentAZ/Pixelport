@@ -16,12 +16,15 @@ function drawCar(c, x, y, width, sprite) {
   c.drawImage(sprite, x - width / 2, y - height, width, height);
 }
 export function racer(
-  { hud, tone, end, clearStage, keys, scenery, sprites },
+  { hud, sfx, end, clearStage, keys, scenery, sprites, fx },
   c,
 ) {
   let distance = 0,
     speed = 29,
     side = 0,
+    // The wheel eases toward the held direction, so a tap is a small
+    // correction and a hold is a full lane change.
+    steer = 0,
     lives = 3,
     invincible = 0,
     traffic = [],
@@ -86,7 +89,8 @@ export function racer(
       speed += (target - speed) * Math.min(dt * 1.9, 1);
       const turning =
         (keys.has("ArrowRight") ? 1 : 0) - (keys.has("ArrowLeft") ? 1 : 0);
-      side = clamp(side + turning * dt * 1.7, -1.13, 1.13);
+      steer += (turning - steer) * Math.min(1, dt * 11);
+      side = clamp(side + steer * dt * 2.15, -1.13, 1.13);
       if (Math.abs(side) > 1) speed = Math.max(14, speed - dt * 22);
       const sector = Math.floor(distance / 1000);
       distance += dt * speed;
@@ -107,7 +111,11 @@ export function racer(
           a.checked = true;
           if (Math.abs(side - a.lane) < 0.26 && invincible <= 0) {
             lives--;
-            tone(90, 0.18);
+            sfx("hurt");
+            fx.shake(8);
+            fx.flash("#ff8a66", 0.3);
+            fx.burst(192 + side * 135, 190, "#ffd9b0", 22, 110);
+            speed = Math.min(speed, 15);
             invincible = 1.8;
           }
         }
@@ -119,7 +127,7 @@ export function racer(
         return;
       }
       if (Math.floor(distance / 1000) > sector) clearStage(sector + 1);
-      if (distance >= finish) end("Finish line!", finish, "metres");
+      if (distance >= finish) end("Finish line!", finish, "metres", true);
       else if (!remaining) end("The sun has set", distance, "metres");
     },
     draw() {
@@ -231,8 +239,12 @@ export function racer(
         drawCar(c, r.x + r.half * a.lane, r.y, 4 + 60 * t * t, sprites.traffic);
       }
       if (invincible <= 0 || Math.floor(invincible * 9) % 2) {
-        const center = Math.round(192 + side * 135);
-        drawCar(c, center, 204, 82, sprites.coupe);
+        // Lean the car into the turn.
+        c.save();
+        c.translate(Math.round(192 + side * 135), 204);
+        c.rotate(steer * 0.055);
+        drawCar(c, 0, 0, 82, sprites.coupe);
+        c.restore();
       }
       c.fillStyle = "#282137";
       c.fillRect(8, 7, 105, 4);
