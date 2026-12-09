@@ -1,5 +1,6 @@
 import { games, collections, genreColors, genreIcons } from "./catalog.js";
 import { icon } from "./icons.js";
+import { showProfileRecords } from "./progress.js";
 import { initPlayer } from "./player-shell.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -136,7 +137,9 @@ function renderHero() {
   hero.hidden = view !== "Discover" || !!query;
   if (hero.hidden) return;
   const g = byId.get(featured[spotlight]);
-  hero.style.backgroundImage = `url("assets/covers/${g.id}.webp")`;
+  hero.style.backgroundImage = g.id === "sunset"
+    ? 'url("assets/scenes/spotlight.webp")'
+    : `url("assets/covers/${g.id}.webp")`;
   hero.innerHTML = `<div class="hero-copy"><div class="eyebrow">${icon("sparkles", 15)} GAME SPOTLIGHT</div><h2 class="hero-title">${g.name}</h2><div class="hero-meta"><span class="genre-pill">${g.genre}</span><i></i><span>Single player</span></div><p>${g.id === "sunset" ? "Chase the sunset and weave through traffic on a winding mountain highway." : g.summary}</p><div class="hero-actions"><button class="primary play" data-play="${g.id}">${icon("play", 15)} Play now</button>${heart(g, "iconbtn hero-fav")}</div></div><div class="hero-pager" role="group" aria-label="Choose featured game">${featured.map((id, i) => `<button class="${i === spotlight ? "current" : ""}" data-feature="${i}" aria-label="Feature ${byId.get(id).name}" aria-pressed="${i === spotlight}"><i></i></button>`).join("")}</div>`;
 }
 function listForView() {
@@ -368,10 +371,14 @@ $("#sidebar-open").onclick = () => {
 };
 $("#scrim").onclick = closeNav;
 const settings = $("#settings-dialog");
+window.pixelportDesktop?.version?.().then(version => {
+  $("#app-version").textContent = "Pixelport " + version;
+}).catch(() => {});
 $("#player-name").textContent = read("name", "Player One");
 $("#profile").onclick = () => {
   closeNav();
   $("#name-field").value = read("name", "Player One");
+  showProfileRecords(games);
   settings.showModal();
 };
 $("#close-settings").onclick = () => settings.close();

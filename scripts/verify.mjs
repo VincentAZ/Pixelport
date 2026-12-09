@@ -1,3 +1,4 @@
+import { verifyProgress } from "./verify-progress.mjs";
 import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm, access } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -179,6 +180,9 @@ try {
         .getByRole("button", { name: "Resume game", exact: true })
         .click();
     } else if (id === "cards") {
+      await f.getByRole("button", { name: "Flip top card in column 1", exact: true }).waitFor();
+      assert.equal(await f.locator(".tableau .flippable").count(), 7);
+      assert.equal(await f.locator(".tableau .playing-card:not(.back)").count(), 0);
       await f.getByRole("button", { name: /Draw from stock/ }).click();
       assert.equal(await f.locator("#metric").textContent(), "Moves  1");
       await f.getByRole("button", { name: "Undo", exact: true }).click();
@@ -197,6 +201,7 @@ try {
       await f.locator(".disc").nth(5).waitFor();
       assert.equal(await f.locator(".disc").count(), 6);
     } else if (id === "blackjack") {
+      await f.getByRole("button", { name: "Deal hand", exact: true }).click();
       if (await f.getByRole("button", { name: "Deal again" }).isVisible())
         await f.getByRole("button", { name: "Deal again" }).click();
       if (
@@ -260,6 +265,13 @@ try {
         });
       const before = await save();
       assert.ok(before.includes("GAME"), g.id + " should serialize a board");
+      if (g.id === "mines") {
+        await f.locator("#solve").click();
+        await f.getByRole("alertdialog", { name: "Puzzle message" }).waitFor();
+        await page.keyboard.press("Escape");
+        await f.locator("#puzzle-message").waitFor({ state: "hidden" });
+        assert.ok(await page.locator("#pause-layer").isHidden());
+      }
       await canvas.click();
       await f.locator("#new").click();
       const after = await save();
@@ -315,6 +327,29 @@ try {
       await loaded.waitForFunction(
         () => document.body.dataset.gameState === "inGame" && window.ticks > 1,
       );
+      if (g.id === "ctower") {
+        await page.keyboard.down("Space");
+        await page.keyboard.down("a");
+        await page.keyboard.up("a");
+        await loaded.evaluate(() => new Promise(resolve =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert.equal(await loaded.evaluate(() => input.isPressed), true,
+          "Releasing A must not cancel a held Space");
+        await page.locator("#pause").click();
+        await page.keyboard.up("Space");
+        await page.getByRole("button", { name: "Resume game", exact: true }).click();
+        await loaded.waitForFunction(() => !input.isPressed);
+        const quickTap = await loaded.evaluate(async () => {
+          document.dispatchEvent(new KeyboardEvent("keydown", { code: "Space", key: " ", bubbles: true }));
+          document.dispatchEvent(new KeyboardEvent("keyup", { code: "Space", key: " ", bubbles: true }));
+          for (let i=0; i<8; i++) {
+            await new Promise(requestAnimationFrame);
+            if (input.isJustPressed) return input.isJustReleased && !input.isPressed;
+          }
+          return false;
+        });
+        assert.ok(quickTap, "A complete tap between animation frames must deliver its release");
+      }
       const snap = () =>
         loaded.evaluate(() => document.querySelector("canvas").toDataURL());
       const before = await snap();
@@ -407,6 +442,163 @@ try {
   assert.equal(await memory.locator(".board .open").count(), 1);
   assert.equal(await memory.locator("#metric").textContent(), "Moves  1");
   await close();
+  checking = "Solitaire card gestures";
+  await page.evaluate(() => {
+    const pack = Array.from({ length: 52 }, (_, index) => ({
+      rank: Math.floor(index / 4) + 1, suit: index % 4, up: true,
+    }));
+    const take = (rank, suit) =>
+      pack.splice(pack.findIndex((card) => card.rank === rank && card.suit === suit), 1)[0];
+    const covered = { ...take(7, 3), up: false };
+    const piles = [[take(1, 0)], [covered, take(12, 1), take(11, 2)], [take(13, 0)], [], [], [], []];
+    const state = { stock: pack, waste: [], piles, foundations: [[], [], [], []], moves: 0 };
+    localStorage.setItem("pixelport.table.cards", JSON.stringify({ state, history: [] }));
+  });
+  const cards = await open("cards");
+  const ace = cards.getByRole("button", { name: "A of spades", exact: true });
+  const queen = cards.getByRole("button", { name: "Q of hearts", exact: true });
+  const king = cards.getByRole("button", { name: "K of spades", exact: true });
+  const foundation = cards.getByRole("button", { name: "Empty ♠ foundation", exact: true });
+  const readDeal = () => page.evaluate(() =>
+    JSON.parse(localStorage.getItem("pixelport.table.cards")).state);
+  async function startDrag(card) {
+    const box = await card.boundingBox();
+    await page.mouse.move(box.x + 8, box.y + 6);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 20, box.y + 6, { steps: 4 });
+    await cards.locator(".card-drag-preview").waitFor({ state: "attached" });
+  }
+  async function releaseOn(destination) {
+    const box = await destination.boundingBox();
+    await page.mouse.move(box.x + 12, box.y + 10, { steps: 8 });
+    await page.mouse.up();
+    assert.equal(await page.locator("#pause-layer").isVisible(), false);
+    assert.equal(await cards.locator(".card-drag-preview, .can-drop, .drag-source").count(), 0);
+  }
+  await ace.waitFor();
+  await ace.evaluate(() => {
+    window.nativeCardDrags = 0;
+    document.addEventListener("dragstart", () => window.nativeCardDrags++);
+  });
+  await startDrag(queen);
+  await releaseOn(foundation);
+  assert.equal((await readDeal()).moves, 0, "Illegal drop must leave the deal intact");
+  await startDrag(queen);
+  await page.keyboard.press("Escape");
+  await page.locator("#pause-layer").waitFor();
+  assert.equal(await cards.locator(".card-drag-preview").count(), 0);
+  await page.mouse.up();
+  await page.getByRole("button", { name: "Resume game", exact: true }).click();
+  await startDrag(queen);
+  assert.equal(await cards.locator(".card-drag-preview .playing-card").count(), 2);
+  assert.equal(await cards.locator(".pile.can-drop").count(), 1);
+  await releaseOn(king);
+  assert.deepEqual((await readDeal()).piles[2].map((card) => card.rank), [13, 12, 11]);
+  assert.equal((await readDeal()).piles[1][0].up, false);
+  await startDrag(ace);
+  // Some compositors report focus loss during an in-window card gesture.
+  await app.evaluate(({ BrowserWindow }) =>
+    BrowserWindow.getAllWindows()[0].webContents.send("arcade:blur"));
+  await page.waitForTimeout(100);
+  assert.equal(await page.locator("#pause-layer").isVisible(), false);
+  await releaseOn(foundation);
+  assert.equal((await readDeal()).foundations[0].length, 1);
+  await cards.getByRole("button", { name: "Undo", exact: true }).click();
+  await ace.press("Enter");
+  await foundation.click();
+  assert.equal((await readDeal()).moves, 2);
+  assert.equal(await cards.locator(".cards").evaluate(() => window.nativeCardDrags), 0);
+  const flipColumn = cards.getByRole("button", { name: "Flip top card in column 2" });
+  await flipColumn.press("Enter");
+  assert.equal((await readDeal()).piles[1][0].up, true);
+  await cards.getByRole("button", { name: "Undo", exact: true }).click();
+  assert.equal((await readDeal()).piles[1][0].up, false);
+
+  const stock = cards.getByRole("button", { name: /Draw from stock/ });
+  const waste = cards.locator('[data-destination="waste"]');
+  await startDrag(stock);
+  await releaseOn(waste);
+  const concealed = await readDeal();
+  assert.equal(concealed.waste.at(-1).up, false);
+  assert.equal(await waste.getAttribute("aria-label"), "Flip drawn card");
+  const touch = await page.context().newCDPSession(page);
+  const wasteBox = await waste.boundingBox();
+  await touch.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
+  await touch.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x: wasteBox.x + wasteBox.width / 2, y: wasteBox.y + wasteBox.height / 2 }],
+  });
+  await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  assert.equal((await readDeal()).waste.at(-1).up, true);
+  assert.equal((await readDeal()).moves, concealed.moves + 1);
+  await touch.send("Emulation.setTouchEmulationEnabled", { enabled: false });
+  await touch.detach();
+  await cards.getByRole("button", { name: "Undo", exact: true }).click();
+  await close();
+  await open("pairs");
+  await close();
+  await open("cards");
+  await waste.waitFor();
+  assert.equal(await waste.getAttribute("aria-label"), "Flip drawn card");
+  await waste.press("Space");
+  assert.equal((await readDeal()).waste.at(-1).up, true);
+  await cards.getByRole("button", { name: "Undo", exact: true }).click();
+  assert.deepEqual(await readDeal(), concealed);
+  for (let i = 0; i < concealed.stock.length; i++) await stock.click();
+  await cards.getByRole("button", { name: "Recycle waste", exact: true }).click();
+  await stock.click();
+  assert.deepEqual((await readDeal()).waste, concealed.waste);
+  assert.equal(await waste.getAttribute("aria-label"), "Flip drawn card");
+  await close();
+  console.log("Verified Solitaire drags, manual stock and tableau flips, recycling, saved face-down cards, undo and keyboard selection.");
+  checking = "level progression and difficulty";
+  await verifyProgress({ page, open, close });
+  checking = "restoring a puzzle in a hidden player";
+  // Close before the saved board finishes loading, then resume the same frame.
+  const inertia = await open("inertia");
+  const inertiaSlot = "pixelport.board./vendor/puzzles/inertia.html";
+  const readyToSave = () => page.waitForFunction(
+    () => typeof document.querySelector("#stage iframe")?.contentWindow?.savePixelportGame === "function",
+  );
+  await readyToSave();
+  const savedInertia = await inertia.locator("#puzzlecanvas").evaluate((_, slot) => {
+    window.savePixelportGame();
+    return localStorage.getItem(slot);
+  }, inertiaSlot);
+  assert.ok(savedInertia);
+  await close();
+  await open("cards");
+  await close();
+  await page.locator("#search").fill("Inertia");
+  await page.locator('.game-open[data-play="inertia"]').evaluate((button) => {
+    button.click();
+    document.querySelector("#close-game").click();
+  });
+  await readyToSave();
+  const resumedInertia = await open("inertia");
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector("#stage iframe")?.contentDocument?.querySelector("#puzzlecanvas");
+    return canvas?.width > 100 && canvas.height > 100;
+  });
+  assert.equal(await resumedInertia.locator("#puzzlecanvas").evaluate((_, slot) => {
+    window.savePixelportGame();
+    return localStorage.getItem(slot);
+  }, inertiaSlot), savedInertia);
+  await close();
+  console.log("Verified a saved puzzle can finish loading in the library and resume at a playable size.");
+
+  const savedXP = await page.locator("#player-level").textContent();
+  await app.close();
+  page = await start();
+  await page.locator("#profile").click();
+  await page.locator("#records summary").click();
+  assert.match(await page.locator("#record-list").textContent(), /Four in a Row.*Best win on Hard/);
+  assert.match(await page.locator("#record-list").textContent(), /Reversi.*Best win on Easy/);
+  await page.locator("#close-settings").click();
+  const continued = await open("four");
+  assert.equal(await page.locator("#player-level").textContent(), savedXP);
+  assert.equal(await continued.getByRole("slider").getAttribute("aria-valuetext"), "Easy");
+  assert.ok(await continued.getByRole("slider").isDisabled());
   assert.equal(requests.size, 0, "All resources must be local");
   assert.deepEqual(errors, []);
   console.log(

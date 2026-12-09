@@ -56,13 +56,52 @@ export function validBlackjack(state) {
     state.wins >= 0 &&
     state.wins <= state.hands &&
     typeof state.result === "string" &&
-    completeDeck([state.pack, state.you, state.dealer])
+    completeDeck([state.pack, state.you, state.dealer]) &&
+    (state.result !== "" ||
+      (state.pack.length > 0 &&
+        total(state.you) < 21 &&
+        total(state.dealer) < 21))
   );
 }
 function cardView(card, hidden = false) {
   const b = document.createElement("button");
   b.className = "playing-card " + (hidden ? "back" : red(card) ? "red" : "");
   b.textContent = hidden ? "" : ranks[card.rank - 1] + suits[card.suit];
+  if (!hidden) {
+    const suit = suits[card.suit];
+    const patterns = [
+      "",
+      "1",
+      "11",
+      "111",
+      "22",
+      "212",
+      "222",
+      "2122",
+      "21212",
+      "22212",
+      "212212",
+    ];
+    if (card.rank > 10) {
+      b.dataset.court = ranks[card.rank - 1];
+    } else if (card.rank === 1) {
+      b.dataset.emblem = suit;
+    } else {
+      const pips = document.createElement("span");
+      pips.className = "pips";
+      pips.setAttribute("aria-hidden", "true");
+      for (const count of patterns[card.rank]) {
+        const row = document.createElement("span");
+        for (let i = 0; i < Number(count); i++) {
+          const pip = document.createElement("i");
+          pip.textContent = suit;
+          row.append(pip);
+        }
+        pips.append(row);
+      }
+      b.append(pips);
+    }
+  }
   b.setAttribute(
     "aria-label",
     hidden
@@ -105,13 +144,10 @@ export function solitaire({
   if (!state) {
     const stock = deck();
     const piles = Array.from({ length: 7 }, (_, col) =>
-      Array.from({ length: col + 1 }, (_, i) => ({
-        ...stock.pop(),
-        up: i === col,
-      })),
+      Array.from({ length: col + 1 }, () => ({ ...stock.pop(), up: false })),
     );
     state = {
-      stock,
+      stock: stock.map((card) => ({ ...card, up: false })),
       waste: [],
       piles,
       foundations: [[], [], [], []],
@@ -140,6 +176,8 @@ export function solitaire({
   }
   function legal(ref, type, col) {
     if (!ref || (ref.type === type && ref.col === col)) return false;
+    if (ref.type === "stock") return type === "waste";
+    if (type === "waste") return false;
     const moving = source(ref).slice(ref.index),
       c = moving[0];
     if (!allowedRun(moving)) return false;
@@ -155,25 +193,71 @@ export function solitaire({
       ? last.up && red(last) !== red(c) && last.rank === c.rank + 1
       : c.rank === 13;
   }
-  function move(type, col) {
+  function cardAt(ref) {
+    if (ref.type === "pile")
+      return table.querySelectorAll(".pile")[ref.col].children[ref.index];
+    if (ref.type === "foundation")
+      return table.querySelector(`[data-destination="foundation"][data-column-index="${ref.col}"]`);
+    return table.querySelector(`[data-destination="waste"]`);
+  }
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const flights = new Set();
+  function clearFlights() {
+    for (const animation of flights) animation.cancel();
+  }
+  function visualCopy(card) {
+    const copy = card.cloneNode(true);
+    copy.inert = true;
+    copy.setAttribute("aria-hidden", "true");
+    copy.classList.remove("selected", "drag-source", "can-drop", "drop-ready", "flippable", "turning", "in-flight");
+    copy.removeAttribute("data-destination");
+    copy.removeAttribute("data-column-index");
+    return copy;
+  }
+  function glide(card, from) {
+    if (!from || reducedMotion.matches) return;
+    const to = card.getBoundingClientRect();
+    const flying = visualCopy(card);
+    flying.classList.add("card-flight");
+    Object.assign(flying.style, {
+      top: to.top + "px", left: to.left + "px",
+      width: to.width + "px", height: to.height + "px",
+    });
+    document.body.append(flying);
+    card.classList.add("in-flight");
+    const animation = flying.animate([
+      { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(1.03)` },
+      { transform: "none" },
+    ], { duration: 190, easing: "cubic-bezier(.2,.75,.3,1)" });
+    flights.add(animation);
+    animation.onfinish = animation.oncancel = () => {
+      flights.delete(animation);
+      flying.remove();
+      card.classList.remove("in-flight");
+    };
+  }
+  function move(type, col, origins) {
     if (!legal(selected, type, col)) return false;
     remember();
     const src = source(selected),
       cards = src.splice(selected.index);
-    (type === "foundation" ? state.foundations : state.piles)[col].push(
-      ...cards,
-    );
-    if (src.length) src.at(-1).up = true;
+    const destination = (type === "foundation" ? state.foundations : state.piles)[col];
+    const start = destination.length;
+    origins ??= cards.map((_, i) =>
+      cardAt({ ...selected, index: selected.index + i }).getBoundingClientRect());
+    destination.push(...cards);
     state.moves++;
     selected = null;
     tip = "";
     tone(500);
     persist();
     draw();
+    origins.forEach((origin, i) => glide(cardAt({ type, col, index: start + i }), origin));
     if (state.foundations.every((p) => p.length === 13))
       finish(
         "Solitaire complete!",
         `All four foundations completed in ${state.moves} moves.`,
+        true,
       );
     return true;
   }
@@ -197,44 +281,221 @@ export function solitaire({
   }
   function bind(b, ref) {
     b.onclick = () => activate(ref);
+    b.setAttribute("aria-pressed", "false");
     if (
       selected?.type === ref.type &&
       selected.col === ref.col &&
       ref.index >= selected.index
-    )
+    ) {
       b.classList.add("selected");
-    b.draggable = true;
-    b.ondragstart = (e) => {
+      b.setAttribute("aria-pressed", "true");
+    }
+    bindDrag(b, ref);
+  }
+  function bindDrag(b, ref) {
+    b.onpointerdown = (e) => {
+      if (!e.isPrimary || e.button !== 0 || window.pixelportPaused) return;
+      if (ref.type !== "stock" && !allowedRun(source(ref).slice(ref.index))) return;
+      cancelDrag();
+      drag = {
+        pointerId: e.pointerId,
+        card: b,
+        ref,
+        x: e.clientX,
+        y: e.clientY,
+      };
+      b.setPointerCapture(e.pointerId);
+    };
+  }
+
+  // Keep the entire gesture in the frame. Native OS drag-and-drop can take
+  // focus from the Electron window while the player is still moving a card.
+  let drag;
+  let suppressClick = false;
+  function cancelDrag() {
+    if (!drag) return;
+    drag.preview?.remove();
+    for (const element of table.querySelectorAll(".can-drop, .drag-source"))
+      element.classList.remove("can-drop", "drag-source");
+    drag.target?.classList.remove("drop-ready");
+    const { card, pointerId } = drag;
+    drag = null;
+    if (card.hasPointerCapture(pointerId))
+      card.releasePointerCapture(pointerId);
+  }
+  function destinationAt(e) {
+    const target = document
+      .elementFromPoint(e.clientX, e.clientY)
+      ?.closest("[data-destination]");
+    return target &&
+      table.contains(target) &&
+      legal(
+        drag.ref,
+        target.dataset.destination,
+        Number(target.dataset.columnIndex),
+      )
+      ? target
+      : null;
+  }
+  function makePreview() {
+    const preview = document.createElement("div");
+    preview.className = "card-drag-preview";
+    preview.inert = true;
+    const bounds = drag.card.getBoundingClientRect();
+    preview.style.left = bounds.left + "px";
+    preview.style.top = bounds.top + "px";
+    const cards =
+      drag.ref.type === "pile"
+        ? [...drag.card.parentElement.children].slice(drag.ref.index)
+        : [drag.card];
+    for (const element of table.querySelectorAll("[data-destination]")) {
+      const { destination, columnIndex } = element.dataset;
+      if (legal(drag.ref, destination, Number(columnIndex)))
+        element.classList.add("can-drop");
+    }
+    for (const card of cards) {
+      const copy = visualCopy(card);
+      card.classList.add("drag-source");
+      const box = card.getBoundingClientRect();
+      copy.style.top = box.top - bounds.top + "px";
+      copy.style.width = box.width + "px";
+      copy.style.height = box.height + "px";
+      preview.append(copy);
+    }
+    document.body.append(preview);
+    return preview;
+  }
+  table.addEventListener(
+    "pointerdown",
+    () => {
+      suppressClick = false;
+      clearFlights();
+    },
+    true,
+  );
+  table.addEventListener(
+    "click",
+    (e) => {
+      if (suppressClick && e.detail !== 0) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      suppressClick = false;
+    },
+    true,
+  );
+  table.addEventListener("pointermove", (e) => {
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    const dx = e.clientX - drag.x,
+      dy = e.clientY - drag.y;
+    if (!drag.preview && Math.hypot(dx, dy) < 5) return;
+    drag.preview ??= makePreview();
+    drag.preview.style.transform = `translate(${dx}px, ${dy}px)`;
+    const target = destinationAt(e);
+    if (drag.target !== target) {
+      drag.target?.classList.remove("drop-ready");
+      target?.classList.add("drop-ready");
+      drag.target = target;
+    }
+  });
+  table.addEventListener("pointerup", (e) => {
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    const target = drag.preview && destinationAt(e);
+    const ref = drag.ref;
+    const origins = drag.preview && Array.from(drag.preview.children,
+      (card) => card.getBoundingClientRect());
+    const stock = drag.card;
+    suppressClick = !!drag.preview;
+    cancelDrag();
+    if (target && ref.type === "stock") {
+      stockDraw(origins[0]);
+    } else if (target) {
       selected = ref;
-      e.dataTransfer.setData("text/plain", "card");
-    };
-    if (ref.type !== "waste") dropTarget(b, ref.type, ref.col);
+      move(target.dataset.destination, Number(target.dataset.columnIndex), origins);
+    } else if (origins) {
+      origins.forEach((origin, i) => glide(ref.type === "stock" ? stock :
+        cardAt({ ...ref, index: ref.index + i }), origin));
+    }
+  });
+  for (const event of ["pointercancel", "lostpointercapture"])
+    table.addEventListener(event, (e) => {
+      if (drag?.pointerId === e.pointerId) cancelDrag();
+    });
+  window.addEventListener("arcadepause", cancelDrag);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) cancelDrag();
+  });
+  function dropTarget(element, type, col) {
+    element.dataset.destination = type;
+    element.dataset.columnIndex = col;
   }
-  function dropTarget(b, type, col) {
-    b.ondragover = (e) => {
-      if (legal(selected, type, col)) e.preventDefault();
-    };
-    b.ondrop = (e) => {
-      e.preventDefault();
-      move(type, col);
-    };
-  }
-  function stockDraw() {
+  function stockDraw(origin) {
     if (!state.stock.length && !state.waste.length) return;
     remember();
     selected = null;
-    if (state.stock.length) state.waste.push(state.stock.pop());
-    else {
+    const drawn = state.stock.pop();
+    if (drawn) {
+      drawn.up = false;
+      state.waste.push(drawn);
+    } else {
       state.stock = state.waste.reverse();
+      for (const card of state.stock) card.up = false;
       state.waste = [];
     }
     state.moves++;
-    tip = "";
+    tip = drawn ? "Click the drawn card to flip it." : "";
     tone(280);
     persist();
     draw();
+    if (drawn) glide(cardAt({ type: "waste" }), origin);
+  }
+  function bindFlip(b, ref, label) {
+    b.classList.add("flippable");
+    b.setAttribute("aria-label", label);
+    b.title = label;
+    function flip(keyboard) {
+      remember();
+      source(ref)[ref.index].up = true;
+      state.moves++;
+      selected = null;
+      tip = "";
+      tone(400);
+      persist();
+      draw();
+      const face = cardAt(ref);
+      if (keyboard) face.focus({ preventScroll: true });
+      if (!reducedMotion.matches) {
+        face.classList.add("turning");
+        face.addEventListener("animationend", () => face.classList.remove("turning"), { once: true });
+      }
+    }
+    b.onclick = (e) => flip(e.detail === 0);
+    // A touchscreen can omit the synthesized click on a tap just after a drag.
+    let touchStart;
+    b.onpointerdown = (e) => {
+      if (e.pointerType === "touch" && e.isPrimary) touchStart = e;
+    };
+    b.onpointercancel = () => { touchStart = null; };
+    b.onpointermove = (e) => {
+      if (touchStart?.pointerId === e.pointerId &&
+          Math.hypot(e.clientX - touchStart.clientX, e.clientY - touchStart.clientY) > 8)
+        touchStart = null;
+    };
+    b.onpointerup = (e) => {
+      if (e.pointerType !== "touch" || !e.isPrimary) return;
+      suppressClick = true;
+      if (touchStart?.pointerId === e.pointerId && !window.pixelportPaused) flip(false);
+      touchStart = null;
+    };
   }
   function hint() {
+    const back = table.querySelector(".flippable");
+    if (back) {
+      tip = back.title + ".";
+      selected = null;
+      draw();
+      return;
+    }
     const refs = [];
     if (state.waste.length)
       refs.push({ type: "waste", col: 0, index: state.waste.length - 1 });
@@ -271,6 +532,8 @@ export function solitaire({
     draw();
   }
   function draw() {
+    clearFlights();
+    const scrollTop = table.querySelector(".tableau")?.scrollTop ?? 0;
     table.replaceChildren();
     hud(
       "Moves  " + state.moves,
@@ -289,14 +552,19 @@ export function solitaire({
         ? "Draw from stock, " + state.stock.length + " cards"
         : "Recycle waste",
     );
-    stock.onclick = stockDraw;
+    stock.onclick = () => stockDraw(stock.getBoundingClientRect());
+    if (state.stock.length) bindDrag(stock, { type: "stock" });
+    stock.disabled = !state.stock.length && !state.waste.length;
     top.append(stock);
-    const waste = state.waste.length
-      ? cardView(state.waste.at(-1))
+    const drawn = state.waste.at(-1);
+    const waste = drawn
+      ? cardView(drawn, !drawn.up)
       : space("·", "Empty waste");
-    if (state.waste.length)
-      bind(waste, { type: "waste", col: 0, index: state.waste.length - 1 });
-    else waste.disabled = true;
+    dropTarget(waste, "waste", 0);
+    const wasteRef = { type: "waste", col: 0, index: state.waste.length - 1 };
+    if (drawn?.up) bind(waste, wasteRef);
+    else if (drawn) bindFlip(waste, wasteRef, "Flip drawn card");
+    else waste.setAttribute("aria-disabled", "true");
     top.append(waste, document.createElement("div"));
     state.foundations.forEach((f, col) => {
       const b = f.length
@@ -319,7 +587,10 @@ export function solitaire({
     state.piles.forEach((pile, col) => {
       const p = document.createElement("div");
       p.className = "pile";
-      let offset = 0;
+      dropTarget(p, "pile", col);
+      let faceUpAbove = 0;
+      let faceDownAbove = 0;
+      let offset = "0px";
       if (!pile.length) {
         const blank = space("K", "Empty column " + (col + 1));
         blank.onclick = () => {
@@ -328,23 +599,26 @@ export function solitaire({
             draw();
           }
         };
-        dropTarget(blank, "pile", col);
         p.append(blank);
       }
       pile.forEach((c, index) => {
         const b = cardView(c, !c.up);
-        b.style.top = offset + "px";
-        offset += c.up ? Math.max(16, Math.min(25, innerHeight * 0.045)) : 9;
+        offset = `calc(${faceUpAbove} * var(--open-step) + ${faceDownAbove} * var(--closed-step))`;
+        b.style.top = offset;
+        if (c.up) faceUpAbove++;
+        else faceDownAbove++;
         if (c.up) bind(b, { type: "pile", col, index });
+        else if (index === pile.length - 1)
+          bindFlip(b, { type: "pile", col, index }, "Flip top card in column " + (col + 1));
         else b.disabled = true;
         p.append(b);
       });
-      p.style.minHeight = offset + Math.min(100, innerHeight * 0.14) + "px";
+      p.style.minHeight = `calc(${offset} + var(--card-height))`;
       tableau.append(p);
     });
     table.append(tableau);
     message(
-      tip || "Select a card, then its destination. You can also drag cards.",
+      tip || "Click an exposed card to flip it. Drag face-up cards to move them.",
     );
     const actions = document.createElement("div");
     actions.className = "actions";
@@ -362,6 +636,7 @@ export function solitaire({
     undo.disabled = !history.length;
     actions.append(undo, button("Hint", hint, "action secondary"));
     table.append(actions);
+    tableau.scrollTop = scrollTop;
   }
   draw();
   persist();
@@ -379,8 +654,12 @@ export function twentyOne({
   message,
   save,
   previous,
+  opponent,
 }) {
   let state = previous?.pack ? previous : null;
+  if (state?.result && previous.difficulty === undefined) {
+    state.result += " Difficulty · Normal";
+  }
   function deal(wins = 0, hands = 0) {
     const pack = deck();
     state = {
@@ -405,18 +684,36 @@ export function twentyOne({
           ? "Blackjack! You win."
           : "You win the hand!";
       state.wins++;
+      window.pixelportClear("Hand won", { difficulty: opponent.name });
     } else state.result = "Dealer wins the hand.";
+    state.result += " Difficulty · " + opponent.name;
     state.hands++;
     tone(y <= 21 && (d > 21 || y > d) ? 640 : 300);
     draw();
   }
   function stand() {
-    while (total(state.dealer) < 17) state.dealer.push(state.pack.pop());
+    const threshold = opponent.level === 0 ? 15 : 17;
+    function hitsSoft17() {
+      const minimum = state.dealer.reduce(
+        (sum, card) => sum + Math.min(card.rank, 10),
+        0,
+      );
+      return (
+        opponent.level === 2 && total(state.dealer) === 17 && minimum === 7
+      );
+    }
+    while (
+      total(state.dealer) < threshold ||
+      hitsSoft17() ||
+      (opponent.level === 2 && total(state.dealer) < total(state.you))
+    )
+      state.dealer.push(state.pack.pop());
     settle();
   }
   function draw() {
     table.replaceChildren();
     hud("Hands  " + state.hands, "Wins  " + state.wins);
+    const hideHoleCard = !state.result && opponent.level !== 0;
     for (const side of ["dealer", "you"]) {
       const group = document.createElement("div");
       group.className = "hand-group";
@@ -425,20 +722,32 @@ export function twentyOne({
       label.textContent =
         (side === "you" ? "You" : "Dealer") +
         " · " +
-        (side === "dealer" && !state.result
-          ? Math.min(10, state.dealer[0].rank) + " + ?"
+        (side === "dealer" && hideHoleCard
+          ? (state.dealer[0].rank === 1
+              ? "A"
+              : Math.min(10, state.dealer[0].rank)) + " + ?"
           : total(state[side]));
       const hand = document.createElement("div");
       hand.className = "hand";
       state[side].forEach((c, i) => {
-        const b = cardView(c, side === "dealer" && !state.result && i === 1);
+        const b = cardView(c, side === "dealer" && hideHoleCard && i === 1);
         b.disabled = true;
         hand.append(b);
       });
       group.append(label, hand);
       table.append(group);
     }
-    message(state.result || "Draw another card or keep your current hand.");
+    opponent.lock(!state.result);
+    let instructions = rules[opponent.level];
+    if (opponent.level === 0 && !state.result) {
+      const next = state.pack.at(-1);
+      instructions =
+        "Next draw · " +
+        ranks[next.rank - 1] +
+        suits[next.suit] +
+        ". Dealer stands on 15.";
+    }
+    message(state.result || instructions);
     const actions = document.createElement("div");
     actions.className = "actions";
     if (state.result)
@@ -457,6 +766,28 @@ export function twentyOne({
     table.append(actions);
     save(state);
   }
+  const rules = [
+    "See both dealer cards and your next draw. Dealer stands on 15.",
+    "Dealer stands on 17.",
+    "Dealer hits soft 17 and keeps drawing while behind.",
+  ];
+  function readyToDeal() {
+    table.replaceChildren();
+    hud("Hands  0", "Wins  0");
+    const shoe = document.createElement("div");
+    shoe.className = "deal-shoe";
+    for (let i = 0; i < 3; i++) {
+      const back = cardView(null, true);
+      back.disabled = true;
+      shoe.append(back);
+    }
+    table.append(shoe);
+    message(rules[opponent.level]);
+    table.append(button("Deal hand", () => deal()));
+  }
+  opponent.onChange = () => {
+    if (!state) readyToDeal();
+  };
   if (state) draw();
-  else deal();
+  else readyToDeal();
 }

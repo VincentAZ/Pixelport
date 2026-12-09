@@ -63,7 +63,18 @@ function createWindow() {
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   mainWindow.webContents.on("will-navigate", (event) => event.preventDefault());
   mainWindow.once("ready-to-show", () => mainWindow.show());
-  mainWindow.on("blur", () => mainWindow.webContents.send("arcade:blur"));
+  // Desktop focus can briefly bounce while interacting with the embedded game.
+  const window = mainWindow;
+  let blurTimer;
+  window.on("blur", () => {
+    clearTimeout(blurTimer);
+    blurTimer = setTimeout(() => {
+      if (!window.isDestroyed() && !window.isFocused())
+        window.webContents.send("arcade:blur");
+    }, 120);
+  });
+  window.on("focus", () => clearTimeout(blurTimer));
+  window.on("closed", () => clearTimeout(blurTimer));
   mainWindow.on("close", () => {
     const { width, height } = mainWindow.getNormalBounds();
     try {
@@ -122,6 +133,7 @@ if (!app.requestSingleInstanceLock()) {
       (_details, cb) => cb({ cancel: true }),
     );
     Menu.setApplicationMenu(null);
+    ipcMain.handle("arcade:version", () => app.getVersion());
     ipcMain.on("arcade:mute", (event, value) => {
       if (
         event.senderFrame === mainWindow?.webContents.mainFrame &&

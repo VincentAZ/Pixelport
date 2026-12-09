@@ -89,12 +89,15 @@ function update() {
     scrolling += (88 - pos.y) * 0.5;
   }
   pos.y += scrolling;
+  const pc = arcadeArt.actor("skier", pos.x, pos.y, 7, 5.5, skier, angle);
+  function skier() {
   bar(vec(pos).add(vec(2, 2).rotate(angle)), 1, 2, angle);
   bar(vec(pos).add(vec(-2, 2).rotate(angle)), 1, 2, angle);
   bar(vec(pos).add(vec(2, -2).rotate(angle)), 1, 2, angle);
   bar(vec(pos).add(vec(-2, -2).rotate(angle)), 1, 2, angle);
   color("blue");
-  const pc = bar(pos, 4, 3, angle).isColliding.rect;
+  return bar(pos, 4, 3, angle).isColliding.rect;
+  }
   if (pc.red || pc.purple || !pos.isInRect(0, 0, 99, 99)) {
     play("explosion");
     end();

@@ -115,7 +115,7 @@ function update() {
     }
   }
   color("red");
-  const c = box(playerX, py, 5).isColliding.rect;
+  const c = arcadeArt.actor("runner", playerX, py, 5, 5.5, () => box(playerX, py, 5)).isColliding.rect;
   color("purple");
   box(portalX, 43, 7, 5);
   if (portalTicks > 0 && portalTicks < 5) {

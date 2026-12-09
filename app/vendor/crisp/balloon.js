@@ -114,10 +114,10 @@ function update() {
     b.r *= 1 - b.v.length * 0.003;
     b.t++;
     let a = b.t * 0.03;
-    times(7, (i) => {
+    arcadeArt.actor("balloon", b.p.x, b.p.y, b.r * 1.7, b.r * 2, () => times(7, (i) => {
       bar(vec(b.r).rotate(a).add(b.p), b.r * 0.3, 3, a + PI / 2);
       a += (PI * 2) / 7;
-    });
+    }));
     if (b.p.y < b.r || b.r < 9) {
       b.isAlive = false;
       particle(b.p);

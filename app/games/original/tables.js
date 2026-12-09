@@ -1,3 +1,4 @@
+import { opponentDifficulty } from "./difficulty.js";
 import {
   solitaire,
   twentyOne,
@@ -46,6 +47,17 @@ function afterPlayDelay(callback, remaining) {
   sync();
 }
 const natural = (n) => Number.isSafeInteger(n) && n >= 0;
+const specimenNames = [
+  "Poppy",
+  "Sunflower",
+  "Thistle",
+  "Daisy",
+  "Monarch butterfly",
+  "Blue beetle",
+  "Cherries",
+  "Oak leaf",
+];
+// Preserve the symbols stored in older deals as stable specimen identifiers.
 const memorySymbols = ["✿", "☼", "♧", "❖", "✦", "☘", "❀", "☾"];
 function validMemory(state) {
   const { deck, matched, moves, open = [] } = state;
@@ -131,12 +143,23 @@ export function tables(api) {
     const state = JSON.parse(localStorage.getItem(slot));
     if (validSave(id, state)) previous = state;
   } catch {}
-  const save = (state) => window.writeGameSave(slot, JSON.stringify(state));
+  let latest = previous;
+  const hasOpponent = ["four", "reversi", "blackjack"].includes(id);
+  const opponent = hasOpponent
+    ? opponentDifficulty(id, previous, () => {
+        if (latest) save(latest);
+      })
+    : null;
+  function save(state) {
+    latest = state;
+    if (opponent) state.difficulty = opponent.level;
+    window.writeGameSave(slot, JSON.stringify(state));
+  }
   function grid(cols, rows, renderCell) {
     const board = document.createElement("div");
     board.className = "board";
     board.style.gridTemplateColumns = `repeat(${cols},1fr)`;
-    board.style.width = `min(${cols * 56}px,calc((100vh - 125px) * ${cols / rows}),92vw)`;
+    board.style.width = `min(${cols * (cols === 4 ? 94 : 64)}px,calc((100cqh - 42px) * ${cols / rows}),96cqw)`;
     for (let row = 0; row < rows; row++)
       for (let col = 0; col < cols; col++) board.append(renderCell(col, row));
     table.append(board);
@@ -155,11 +178,28 @@ export function tables(api) {
     b.onclick = fn;
     return b;
   }
-  function finish(title, description) {
+  function finish(title, description, won = false) {
     localStorage.removeItem(slot);
-    api.prompt(title, description, "Play again", () => location.reload());
+    if (won) window.pixelportClear(title, { difficulty: opponent?.name });
+    api.prompt(
+      title,
+      description + (opponent ? " Difficulty · " + opponent.name : ""),
+      "Play again",
+      () => location.reload(),
+      opponent ? (won ? "win" : "finished") : undefined,
+    );
   }
-  const ctx = { ...api, table, grid, message, button, finish, save, previous };
+  const ctx = {
+    ...api,
+    table,
+    grid,
+    message,
+    button,
+    finish,
+    save,
+    previous,
+    opponent,
+  };
   ({
     four: connect,
     reversi,
@@ -169,7 +209,17 @@ export function tables(api) {
     cards: solitaire,
   })[id](ctx);
 }
-function connect({ table, grid, message, hud, tone, finish, save, previous }) {
+function connect({
+  table,
+  grid,
+  message,
+  hud,
+  tone,
+  finish,
+  save,
+  previous,
+  opponent,
+}) {
   const w = 7,
     h = 6;
   let board = previous?.board || Array(w * h).fill(0),
@@ -184,52 +234,46 @@ function connect({ table, grid, message, hud, tone, finish, save, previous }) {
     }
     return -1;
   }
-  function won(b, player) {
-    for (let r = 0; r < h; r++)
-      for (let c = 0; c < w; c++) {
-        if (b[r * w + c] !== player) continue;
-        for (const [dx, dy] of [
-          [1, 0],
-          [0, 1],
-          [1, 1],
-          [-1, 1],
-        ]) {
-          const endX = c + 3 * dx,
-            endY = r + 3 * dy;
-          if (endX < 0 || endX >= w || endY >= h) continue;
-          if (
-            [1, 2, 3].every((n) => b[(r + n * dy) * w + c + n * dx] === player)
-          )
-            return true;
-        }
+  const lines = [];
+  for (let r = 0; r < h; r++) {
+    for (let c = 0; c < w; c++) {
+      for (const [dx, dy] of [
+        [1, 0],
+        [0, 1],
+        [1, 1],
+        [-1, 1],
+      ]) {
+        const endX = c + 3 * dx,
+          endY = r + 3 * dy;
+        if (endX < 0 || endX >= w || endY >= h) continue;
+        lines.push([0, 1, 2, 3].map((n) => (r + n * dy) * w + c + n * dx));
       }
-    return false;
+    }
   }
+  const winningLine = (b, player) =>
+    lines.find((line) => line.every((i) => b[i] === player));
+  let winning = [],
+    lastMove = previous?.lastMove;
+  const attack = [0, 1, 5, 28, 500],
+    defense = [0, 1, 5, 32, 500];
   function potential(b) {
     let value = 0;
-    for (let r = 0; r < h; r++)
-      for (let c = 0; c < w; c++)
-        for (const [dx, dy] of [
-          [1, 0],
-          [0, 1],
-          [1, 1],
-          [-1, 1],
-        ]) {
-          if (c + 3 * dx < 0 || c + 3 * dx >= w || r + 3 * dy >= h) continue;
-          const line = [0, 1, 2, 3].map(
-            (n) => b[(r + n * dy) * w + c + n * dx],
-          );
-          const us = line.filter((v) => v === 2).length,
-            them = line.filter((v) => v === 1).length;
-          if (!them) value += [0, 1, 5, 28, 500][us];
-          if (!us) value -= [0, 1, 5, 32, 500][them];
-        }
+    for (const line of lines) {
+      let us = 0,
+        them = 0;
+      for (const i of line) {
+        if (b[i] === 2) us++;
+        if (b[i] === 1) them++;
+      }
+      if (!them) value += attack[us];
+      if (!us) value -= defense[them];
+    }
     return value;
   }
   const order = [3, 2, 4, 1, 5, 0, 6];
   function search(b, depth, computer, alpha, beta) {
-    if (won(b, 2)) return 10000 + depth;
-    if (won(b, 1)) return -10000 - depth;
+    if (winningLine(b, 2)) return 10000 + depth;
+    if (winningLine(b, 1)) return -10000 - depth;
     if (!depth) return potential(b);
     let best = computer ? -Infinity : Infinity;
     for (const col of order) {
@@ -245,35 +289,53 @@ function connect({ table, grid, message, hud, tone, finish, save, previous }) {
     return Number.isFinite(best) ? best : 0;
   }
   function move(col) {
-    if (ended || drop(board, col, turn) < 0) return;
+    if (ended) return;
+    const row = drop(board, col, turn);
+    if (row < 0) return;
+    lastMove = row * w + col;
+    opponent.lock(true);
     tone(turn === 1 ? 450 : 300);
     const player = turn;
     turn = 3 - turn;
+    winning = winningLine(board, player) || [];
+    ended = !!winning.length || board.every(Boolean);
     draw();
-    if (won(board, player) || board.every(Boolean)) {
-      ended = true;
+    if (ended) {
+      const won = winning.length > 0 && player === 1;
       finish(
-        won(board, player)
-          ? player === 1
-            ? "Four in a row!"
-            : "Computer wins"
-          : "Draw",
-        "A line of four in any direction wins the board.",
+        winning.length ? (won ? "Four in a row!" : "Computer wins") : "Draw",
+        winning.length
+          ? won
+            ? "You connected the four highlighted discs."
+            : "The computer connected the four highlighted discs."
+          : "The board is full.",
+        won,
       );
       return;
     }
-    save({ board, turn });
+    save({ board, turn, lastMove });
     if (turn === 2) afterPlayDelay(bot, 240);
   }
   function bot() {
     if (ended || turn !== 2) return;
+    if (opponent.level === 0) {
+      const open = order.filter((col) => !board[col]);
+      move(open[Math.floor(Math.random() * open.length)]);
+      return;
+    }
     let best = -Infinity,
       pick;
     for (const col of order) {
       if (board[col]) continue;
       const next = board.slice();
       drop(next, col, 2);
-      const v = search(next, 3, false, -Infinity, Infinity);
+      const v = search(
+        next,
+        opponent.level === 2 ? 5 : 3,
+        false,
+        best,
+        Infinity,
+      );
       if (v > best) {
         best = v;
         pick = col;
@@ -293,7 +355,9 @@ function connect({ table, grid, message, hud, tone, finish, save, previous }) {
         `Column ${c + 1}, row ${r + 1}: ${piece === 1 ? "your disc" : piece === 2 ? "computer disc" : "empty"}. Drop in column ${c + 1}.`,
       );
       b.tabIndex = !piece && (r === h - 1 || board[(r + 1) * w + c]) ? 0 : -1;
-      b.disabled = turn !== 1 || !!board[c];
+      b.disabled = ended || turn !== 1 || !!board[c];
+      if (winning.includes(r * w + c)) b.classList.add("winning-disc");
+      if (r * w + c === lastMove) b.classList.add("last-move");
       b.onclick = () => move(c);
       if (piece)
         b.innerHTML =
@@ -306,13 +370,26 @@ function connect({ table, grid, message, hud, tone, finish, save, previous }) {
         : "Computer is choosing a column…",
     );
   }
+  opponent.lock(board.some(Boolean));
   draw();
   if (turn === 2) afterPlayDelay(bot, 240);
 }
-function reversi({ table, grid, message, hud, tone, finish, save, previous }) {
+function reversi({
+  table,
+  grid,
+  message,
+  hud,
+  tone,
+  finish,
+  save,
+  previous,
+  opponent,
+}) {
   let board = previous?.board || Array(64).fill(0),
     turn = previous?.turn || 1,
     notice = "",
+    lastMove = previous?.lastMove,
+    changedThisTurn = [],
     ended = false;
   if (!previous) {
     board[27] = board[36] = 2;
@@ -346,6 +423,9 @@ function reversi({ table, grid, message, hud, tone, finish, save, previous }) {
   function move(i) {
     const change = flips(i, turn);
     if (!change.length || ended) return;
+    opponent.lock(true);
+    lastMove = i;
+    changedThisTurn = change;
     for (const p of [i, ...change]) board[p] = turn;
     tone(380);
     turn = 3 - turn;
@@ -362,25 +442,48 @@ function reversi({ table, grid, message, hud, tone, finish, save, previous }) {
       finish(
         a === b ? "Draw" : a > b ? "You win!" : "Computer wins",
         `Final count · You ${a}, computer ${b}.`,
+        a > b,
       );
       return;
     }
-    save({ board, turn });
+    save({ board, turn, lastMove });
     if (turn === 2) afterPlayDelay(bot, 300);
   }
   function bot() {
     const choices = moves(2);
+    if (opponent.level === 0) {
+      if (choices.length)
+        move(choices[Math.floor(Math.random() * choices.length)]);
+      return;
+    }
     let best = -Infinity,
       pick;
     for (const i of choices) {
       const changed = flips(i, 2),
         next = board.slice();
       for (const j of [i, ...changed]) next[j] = 2;
-      const score =
+      let score =
         ([0, 7, 56, 63].includes(i) ? 90 : 0) +
         changed.length -
         moves(1, next).length * 2 -
         ([1, 6, 8, 9, 14, 15, 48, 49, 54, 55, 57, 62].includes(i) ? 12 : 0);
+      if (opponent.level === 2) {
+        const replies = moves(1, next);
+        // Assume the player takes their strongest reply, especially a corner.
+        let penalty = -12;
+        for (const reply of replies) {
+          const after = next.slice();
+          const captures = flips(reply, 1, next);
+          for (const j of [reply, ...captures]) after[j] = 1;
+          penalty = Math.max(
+            penalty,
+            ([0, 7, 56, 63].includes(reply) ? 100 : 0) +
+              captures.length -
+              2 * moves(2, after).length,
+          );
+        }
+        score -= penalty;
+      }
       if (score > best) {
         pick = i;
         best = score;
@@ -398,7 +501,9 @@ function reversi({ table, grid, message, hud, tone, finish, save, previous }) {
       const i = y * 8 + x,
         b = document.createElement("button"),
         legal = turn === 1 && flips(i, 1).length;
-      b.disabled = !legal;
+      b.disabled = ended || !legal;
+      if (i === lastMove) b.classList.add("last-move");
+      if (changedThisTurn.includes(i)) b.classList.add("flipped");
       b.setAttribute(
         "aria-label",
         `${String.fromCharCode(65 + x)}${y + 1} · ${board[i] === 1 ? "Light" : board[i] === 2 ? "Dark" : legal ? "Legal move" : "Empty"}`,
@@ -419,6 +524,7 @@ function reversi({ table, grid, message, hud, tone, finish, save, previous }) {
           : "Computer is choosing a move…"),
     );
   }
+  opponent.lock(board.filter(Boolean).length > 4);
   draw();
   if (turn === 2) afterPlayDelay(bot, 300);
 }
@@ -450,7 +556,11 @@ function memory({ table, grid, message, hud, tone, finish, save, previous }) {
     persist();
     draw();
     if (matched.length === 16)
-      finish("Garden complete!", `All eight pairs found in ${moves} moves.`);
+      finish(
+        "Garden complete!",
+        `All eight pairs found in ${moves} moves.`,
+        true,
+      );
   }
   function draw() {
     table.replaceChildren();
@@ -460,10 +570,15 @@ function memory({ table, grid, message, hud, tone, finish, save, previous }) {
         b = document.createElement("button"),
         show = matched.includes(i) || open.includes(i);
       b.className = matched.includes(i) ? "matched" : show ? "open" : "";
-      b.textContent = show ? deck[i] : "✧";
+      const specimen = memorySymbols.indexOf(deck[i]);
+      if (show) {
+        b.style.backgroundPosition = `${((specimen % 4) * 100) / 3}% ${Math.floor(specimen / 4) * 100}%`;
+      } else b.textContent = "❧";
       b.setAttribute(
         "aria-label",
-        show ? "Symbol " + deck[i] : "Reveal tile " + (i + 1),
+        show
+          ? specimenNames[specimen] + (matched.includes(i) ? ", matched" : "")
+          : "Reveal tile " + (i + 1),
       );
       b.disabled = show;
       b.onclick = () => pick(i);
@@ -488,7 +603,7 @@ function merge({
 }) {
   let board = previous?.board || Array(16).fill(0),
     score = previous?.score || 0,
-    reached = previous?.reached || false;
+    reached = previous?.reached || board.some((tile) => tile >= 2048);
   function add() {
     const empty = board.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
     if (empty.length)
@@ -528,6 +643,7 @@ function merge({
     draw();
     if (board.includes(2048) && !reached) {
       reached = true;
+      window.pixelportClear("2048 tile reached");
       prompt(
         "2048!",
         "You reached the target. Keep going for a higher score.",
@@ -553,25 +669,29 @@ function merge({
     table.replaceChildren();
     hud("Score  " + score, "Target  2048");
     const palette = [
-      "#343143",
-      "#d0c5eb",
-      "#bea4e7",
-      "#e2a4bc",
-      "#f4988d",
-      "#efaa60",
-      "#dbba53",
-      "#9aca7a",
-      "#71c6ad",
-      "#61bed3",
-      "#83a8ed",
-      "#baa1ff",
+      "#584640",
+      "#fff0cc",
+      "#b8dce3",
+      "#79c7c1",
+      "#f4b27c",
+      "#ef866c",
+      "#e7c261",
+      "#a1bc73",
+      "#6fadc5",
+      "#cf93b0",
+      "#b1a2cd",
+      "#f2d583",
     ];
     grid(4, 4, (x, y) => {
       const v = board[y * 4 + x],
         tile = document.createElement("span");
       tile.className = "tile";
       tile.textContent = v || "";
-      tile.style.background = palette[Math.min(11, Math.log2(v || 1))];
+      tile.style.setProperty(
+        "--glaze",
+        palette[Math.min(11, Math.log2(v || 1))],
+      );
+      if (v) tile.classList.add("glazed");
       return tile;
     });
     message("Use arrow keys or swipe to merge tiles.");

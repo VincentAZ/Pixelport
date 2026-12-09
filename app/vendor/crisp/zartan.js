@@ -40,7 +40,7 @@ function update() {
   }
   p.add(v.mul(0.99));
   color("green");
-  box(p, 7, 7);
+  arcadeArt.actor("vine", p.x, p.y, 8, 8, () => box(p, 7, 7));
   minDist = 99;
   piles.map((m) => {
     dist = abs(m.y - p.y);
@@ -74,7 +74,7 @@ function update() {
   color("black");
   piles = piles.filter((m) => {
     m.x -= scr;
-    box(m, 5, 5);
+    arcadeArt.actor("branch", m.x, m.y, 6, 5, () => box(m, 5, 5));
     return m.x > 0;
   });
 }

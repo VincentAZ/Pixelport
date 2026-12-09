@@ -207,17 +207,17 @@
     const colorChars = "twrgybpclRGYBPCL";
     let values;
     const rgbNumbers = [
-        0xeeeeee,
-        0xe91e63,
-        0x4caf50,
-        0xffc107,
-        0x3f51b5,
-        0x9c27b0,
-        0x03a9f4,
-        0x616161,
+        0xfcf1d9,
+        0xed4e69,
+        0x329f76,
+        0xf3b437,
+        0x426cbb,
+        0xa45cd1,
+        0x24b8c0,
+        0x313047,
     ];
     function init$8(isDarkColor) {
-        const [wr, wb, wg] = getRgb(0, isDarkColor);
+        const [wr, wg, wb] = getRgb(0, isDarkColor);
         values = fromEntities(colors.map((c, i) => {
             if (i < 1) {
                 return [c, { r: 0, g: 0, b: 0, a: 0 }];
@@ -303,6 +303,7 @@ void main(void) {
     let context;
     let graphics; //: PIXI.Graphics;
     let canvasSize = new Vector();
+    let backdropLayer;
     const graphicsScale = 5;
     document.createElement("img");
     let captureCanvas;
@@ -340,7 +341,7 @@ image-rendering: -webkit-optimize-contrast;
 image-rendering: -o-crisp-edges;
 image-rendering: pixelated;
 `;
-        document.body.style.cssText = bodyCss;
+        document.body.style.cssText += bodyCss;
         canvasSize.set(size);
         if (theme.isUsingPixi) {
             canvasSize.mul(graphicsScale);
@@ -376,22 +377,45 @@ image-rendering: pixelated;
         }
         else {
             canvas = document.createElement("canvas");
-            canvas.width = canvasSize.x;
-            canvas.height = canvasSize.y;
+            // Keep gameplay and hit boxes in their original logical coordinates.
+            const rasterScale = 4;
+            canvas.width = canvasSize.x * rasterScale;
+            canvas.height = canvasSize.y * rasterScale;
             context = canvas.getContext("2d");
+            context.scale(rasterScale, rasterScale);
             context.imageSmoothingEnabled = false;
-            canvas.style.cssText = canvasCss + crispCss;
+            canvas.style.cssText = canvasCss;
+            const artwork = window.options?.backdrop;
+            if (artwork) {
+                backdropLayer = document.createElement("canvas");
+                backdropLayer.width = canvas.width;
+                backdropLayer.height = canvas.height;
+                const paint = backdropLayer.getContext("2d");
+                const scale = Math.max(canvas.width / artwork.width, canvas.height / artwork.height);
+                const w = artwork.width * scale, h = artwork.height * scale;
+                paint.drawImage(artwork, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+                const wash = paint.createLinearGradient(0, 0, 0, canvas.height);
+                wash.addColorStop(0, theme.isDarkColor ? "#0b132e4d" : "#fff5df60");
+                wash.addColorStop(1, theme.isDarkColor ? "#09172d42" : "#ffefd446");
+                paint.fillStyle = wash;
+                paint.fillRect(0, 0, canvas.width, canvas.height);
+            }
         }
         document.body.appendChild(canvas);
         const setSize = () => {
             const cs = 0.95;
-            const wr = innerWidth / innerHeight;
+            const availableHeight = Math.max(1, innerHeight - 27);
+            const wr = innerWidth / availableHeight;
             const cr = canvasSize.x / canvasSize.y;
             const flgWh = wr < cr;
-            const cw = flgWh ? cs * innerWidth : cs * innerHeight * cr;
-            const ch = !flgWh ? cs * innerHeight : (cs * innerWidth) / cr;
+            const cw = flgWh ? cs * innerWidth : cs * availableHeight * cr;
+            const ch = !flgWh ? cs * availableHeight : (cs * innerWidth) / cr;
             canvas.style.width = `${cw}px`;
             canvas.style.height = `${ch}px`;
+            canvas.style.top = `${availableHeight / 2}px`;
+            document.body.style.setProperty("--screen-top", canvas.style.top);
+            document.body.style.setProperty("--screen-width", `${cw}px`);
+            document.body.style.setProperty("--screen-height", `${ch}px`);
         };
         window.addEventListener("resize", setSize);
         setSize();
@@ -438,8 +462,12 @@ image-rendering: pixelated;
             isFilling = false;
             return;
         }
-        context.fillStyle = colorToStyle(viewBackground, theme.isDarkColor ? 0.15 : 1);
-        context.fillRect(0, 0, size.x, size.y);
+        if (backdropLayer) {
+            context.drawImage(backdropLayer, 0, 0, size.x, size.y);
+        } else {
+            context.fillStyle = colorToStyle(viewBackground, theme.isDarkColor ? 0.15 : 1);
+            context.fillRect(0, 0, size.x, size.y);
+        }
         context.fillStyle = colorToStyle(currentColor);
     }
     function setColor(colorName) {
@@ -477,6 +505,7 @@ image-rendering: pixelated;
         setColor(savedCurrentColor);
     }
     function fillRect(x, y, width, height) {
+        if (window.arcadeArt?.hitOnly) return;
         if (theme.isUsingPixi) {
             if (theme.name === "shape" || theme.name === "shapeDark") {
                 graphics.drawRoundedRect(x, y, width, height, 2);
@@ -486,7 +515,23 @@ image-rendering: pixelated;
             }
             return;
         }
+        if (width >= 7 && height >= 4 && window.arcadeSurface?.draw(context, x, y, width, height, currentColor)) return;
         context.fillRect(x, y, width, height);
+        // Shade broad surfaces independently of the engine's color hit boxes.
+        if (width >= 6 && height >= 4 && currentColor !== "transparent") {
+            const paint = context.fillStyle;
+            const light = context.createLinearGradient(x, y, x + width, y);
+            light.addColorStop(0, "#080a282c");
+            light.addColorStop(0.33, "#fff3d42b");
+            light.addColorStop(1, "#10102d50");
+            context.fillStyle = light;
+            context.fillRect(x, y, width, height);
+            context.fillStyle = "#fff2";
+            context.fillRect(x, y, width, 0.45);
+            context.fillStyle = "#070d2442";
+            context.fillRect(x, y + height - 0.65, width, 0.65);
+            context.fillStyle = paint;
+        }
     }
     function drawLine$1(x1, y1, x2, y2, thickness) {
         const cn = colorToNumber(currentColor);
@@ -1347,17 +1392,18 @@ l l l
         const cc = cca - 0x21;
         const li = options.isCharacter ? characterImages[cc] : textImages[cc];
         const rotation = wrap(options.rotation, 0, 4);
+        const painted = window.arcadeArt?.hitOnly || (options.isCharacter && window.arcadeArt?.character(c, x, y, options));
         if (options.color === "black" &&
             rotation === 0 &&
             options.mirror.x === 1 &&
             options.mirror.y === 1 &&
             (!theme.isUsingPixi || (options.scale.x === 1 && options.scale.y === 1))) {
-            return drawAndTestLetterImage(li, x, y, options.scale, options.isCheckingCollision, true);
+            return drawAndTestLetterImage(li, x, y, options.scale, options.isCheckingCollision, true, painted);
         }
         const cacheIndex = JSON.stringify({ c, options });
         const ci = cachedImages[cacheIndex];
         if (ci != null) {
-            return drawAndTestLetterImage(ci, x, y, options.scale, options.isCheckingCollision, options.color !== "transparent");
+            return drawAndTestLetterImage(ci, x, y, options.scale, options.isCheckingCollision, options.color !== "transparent", painted);
         }
         let isUsingScaled = false;
         if (theme.isUsingPixi && (options.scale.x !== 1 || options.scale.y !== 1)) {
@@ -1388,7 +1434,7 @@ l l l
                 };
             }
         }
-        return drawAndTestLetterImage({ image: letterCanvas, texture, hitBox }, x, y, options.scale, options.isCheckingCollision, options.color !== "transparent");
+        return drawAndTestLetterImage({ image: letterCanvas, texture, hitBox }, x, y, options.scale, options.isCheckingCollision, options.color !== "transparent", painted);
     }
     function createLatterContext(context, rotation, options, li) {
         if (rotation === 0 && options.mirror.x === 1 && options.mirror.y === 1) {
@@ -1411,8 +1457,8 @@ l l l
             context.globalCompositeOperation = "source-over";
         }
     }
-    function drawAndTestLetterImage(li, x, y, scale, isCheckCollision, isDrawing) {
-        if (isDrawing) {
+    function drawAndTestLetterImage(li, x, y, scale, isCheckCollision, isDrawing, painted) {
+        if (isDrawing && !painted) {
             if (scale.x === 1 && scale.y === 1) {
                 drawLetterImage(li, x, y);
             }
@@ -1709,6 +1755,8 @@ l l l
             },
         ]));
         document.addEventListener("keydown", (e) => {
+            if (e.repeat || e.altKey || e.ctrlKey || e.metaKey ||
+                ["Tab", "Shift", "Control", "Alt", "Meta", "CapsLock"].includes(e.key)) return;
             isKeyPressing = isKeyPressed = true;
             pressingCode[e.code] = pressedCode[e.code] = true;
             if (options$3.onKeyDown != null) {
@@ -1724,20 +1772,34 @@ l l l
             }
         });
         document.addEventListener("keyup", (e) => {
-            isKeyPressing = false;
-            isKeyReleased = true;
-            pressingCode[e.code] = false;
+            if (!pressingCode[e.code]) return;
+            delete pressingCode[e.code];
+            isKeyPressing = Object.keys(pressingCode).length > 0;
+            isKeyReleased = !isKeyPressing;
             releasedCode[e.code] = true;
+        });
+        function clearHeldKeys() {
+            pressingCode = {};
+            pressedCode = {};
+            releasedCode = {};
+            isKeyPressing = isKeyPressed = isKeyReleased = false;
+            isPressed$2 = isJustPressed$2 = isJustReleased$2 = false;
+            for (const key of Object.values(code))
+                key.isPressed = key.isJustPressed = key.isJustReleased = false;
+        }
+        window.addEventListener("blur", clearHeldKeys);
+        window.addEventListener("arcadepause", (event) => {
+            if (event.detail) clearHeldKeys();
         });
     }
     function update$6() {
         isJustPressed$2 = !isPressed$2 && isKeyPressed;
-        isJustReleased$2 = isPressed$2 && isKeyReleased;
+        isJustReleased$2 = isKeyReleased && !isKeyPressing;
         isKeyPressed = isKeyReleased = false;
         isPressed$2 = isKeyPressing;
         entries(code).forEach(([c, s]) => {
             s.isJustPressed = !s.isPressed && pressedCode[c];
-            s.isJustReleased = s.isPressed && releasedCode[c];
+            s.isJustReleased = !!releasedCode[c] && !pressingCode[c];
             s.isPressed = !!pressingCode[c];
         });
         pressedCode = {};
@@ -1841,27 +1903,36 @@ l l l
         if (options$2.isDebugMode) {
             debugPos.set(screen.offsetLeft + screen.clientWidth * (0.5 - options$2.anchor.x), screen.offsetTop + screen.clientWidth * (0.5 - options$2.anchor.y));
         }
-        document.addEventListener("mousedown", (e) => {
-            onDown(e.pageX, e.pageY);
+        let pointerId = null;
+        document.addEventListener("pointerdown", (e) => {
+            if (!e.isPrimary || e.button !== 0 || window.pixelportPaused) return;
+            pointerId = e.pointerId;
+            if (e.isTrusted) screen.setPointerCapture(pointerId);
+            onDown(e.clientX, e.clientY);
         });
-        document.addEventListener("touchstart", (e) => {
-            onDown(e.touches[0].pageX, e.touches[0].pageY);
+        document.addEventListener("pointermove", (e) => {
+            if (e.isPrimary && (pointerId === null || pointerId === e.pointerId)) onMove(e.clientX, e.clientY);
         });
-        document.addEventListener("mousemove", (e) => {
-            onMove(e.pageX, e.pageY);
-        });
-        document.addEventListener("touchmove", (e) => {
-            e.preventDefault();
-            onMove(e.touches[0].pageX, e.touches[0].pageY);
-        }, { passive: false });
-        document.addEventListener("mouseup", (e) => {
+        document.addEventListener("pointerup", (e) => {
+            if (pointerId !== e.pointerId || e.button !== 0) return;
+            pointerId = null;
             onUp();
         });
-        document.addEventListener("touchend", (e) => {
-            e.preventDefault();
-            e.target.click();
-            onUp();
-        }, { passive: false });
+        function clearHeldPointer() {
+            if (pointerId !== null && screen.hasPointerCapture(pointerId)) screen.releasePointerCapture(pointerId);
+            pointerId = null;
+            isDown = isClicked = isReleased = false;
+            isPressed$1 = isJustPressed$1 = isJustReleased$1 = false;
+        }
+        for (const type of ["pointercancel", "lostpointercapture"]) {
+            document.addEventListener(type, (e) => {
+                if (e.pointerId === pointerId) clearHeldPointer();
+            });
+        }
+        window.addEventListener("blur", clearHeldPointer);
+        window.addEventListener("arcadepause", (event) => {
+            if (event.detail) clearHeldPointer();
+        });
     }
     function update$5() {
         calcPointerPos(cursorPos.x, cursorPos.y, pos$1);
@@ -1874,7 +1945,7 @@ l l l
         }
         else {
             isJustPressed$1 = !isPressed$1 && isClicked;
-            isJustReleased$1 = isPressed$1 && isReleased;
+            isJustReleased$1 = isReleased && !isDown;
             isPressed$1 = isDown;
         }
         isClicked = isReleased = false;
@@ -1965,9 +2036,10 @@ l l l
         update$6();
         update$5();
         pos = pos$1;
+        const wasPressed = isPressed;
         isPressed = isPressed$2 || isPressed$1;
-        isJustPressed = isJustPressed$2 || isJustPressed$1;
-        isJustReleased = isJustReleased$2 || isJustReleased$1;
+        isJustPressed = !wasPressed && (isJustPressed$2 || isJustPressed$1);
+        isJustReleased = !isPressed && (isJustReleased$2 || isJustReleased$1);
     }
     function clearJustPressed() {
         clearJustPressed$2();
@@ -2432,6 +2504,11 @@ l l l
         if (ao < 0.01) {
             return;
         }
+        if (!theme.isUsingPixi && currentColor !== "transparent" && !window.arcadeArt?.hitOnly && radius > 0) {
+            context.beginPath();
+            context.arc(centerPos.x, centerPos.y, radius, af, af + ao);
+            strokePlayfield(thickness);
+        }
         const lc = clamp$1(ceil(ao * Math.sqrt(radius * 0.25)), 1, 36);
         const ai = ao / lc;
         let a = af;
@@ -2490,9 +2567,30 @@ l l l
             }
         }
     }
+    function strokePlayfield(thickness) {
+        context.lineCap = "round";
+        context.lineWidth = Math.max(0.25, thickness);
+        context.strokeStyle = colorToStyle(currentColor);
+        context.stroke();
+        if (thickness >= 3) {
+            context.lineWidth = thickness * 0.4;
+            context.strokeStyle = "#fff3d02e";
+            context.stroke();
+        }
+    }
     function drawLine(p, l, thickness, isAddingToTmp = false) {
         let isDrawing = true;
-        if (theme.name === "shape" || theme.name === "shapeDark") {
+        // Register the original collision rectangles, then render the visual at
+        // canvas resolution. An arc has already painted all of its segments.
+        if (!theme.isUsingPixi) {
+            if (!isAddingToTmp && currentColor !== "transparent" && !window.arcadeArt?.hitOnly) {
+                context.beginPath();
+                context.moveTo(p.x, p.y);
+                context.lineTo(p.x + l.x, p.y + l.y);
+                strokePlayfield(thickness);
+            }
+            isDrawing = false;
+        } else if (theme.name === "shape" || theme.name === "shapeDark") {
             if (currentColor !== "transparent") {
                 drawLine$1(p.x, p.y, p.x + l.x, p.y + l.y, thickness);
             }
@@ -2829,6 +2927,7 @@ l l l
     function _update() {
         exports.df = exports.difficulty = exports.ticks / 3600 + 1;
         exports.tc = exports.ticks;
+        const wasPlaying = state === "inGame";
         const prevScore = exports.score;
         const prevTime = exports.time;
         exports.sc = exports.score;
@@ -2855,6 +2954,10 @@ l l l
         else if (exports.sc !== prevSc) {
             exports.score = exports.sc;
         }
+        const justEnded = wasPlaying && state === "gameOver";
+        if ((state === "inGame" || justEnded) && (justEnded || Math.floor(prevScore) !== Math.floor(exports.score) || exports.ticks <= 1))
+            window.pixelportScore?.(exports.score);
+        if (justEnded) window.pixelportEndRun?.(exports.score);
     }
     function initInGame() {
         state = "inGame";

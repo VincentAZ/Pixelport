@@ -3,41 +3,304 @@ Pixelport cover artwork generated with the built-in image generation tool.
 ../coupe.png
 Use case: stylized-concept. A single finished 16-bit arcade racing video game sprite on genuinely transparent background. Straight-on rear view of an original electric-violet 1980s sports coupe, extremely low and wide, rear window, wide black rear spoiler, long red illuminated taillights, dark tires, pixel highlights on metallic purple fenders. Almost perfectly mirror-symmetrical centered straight rear view, perfectly level, no visible front or sides, zero tilt. Body is about 2.5 times wider than tall. Big deliberate chunky square pixels and carefully stepped outlines, pixel art at a source resolution equivalent to 80x34 pixels. Car fills the image horizontally. No setting, no floor, no ground shadow, no text, no logo, no border, no extra items. Sprite to be composited into a racing game.
 
-sunset.webp
-Use case: stylized-concept. Create a seamless wide hero banner art asset for an original arcade racing game titled Sunset Drive, with no text anywhere. Ultra-wide panoramic landscape Pixel art scene full bleed. A gorgeous detailed hand-pixeled 1980s arcade racing screenshot, viewed from behind a stylish wide electric violet blue low-slung sports coupe with dark rear windshield, rear spoiler and bright red horizontal taillights, driving down a curving dark mountain highway marked with peach dashes. Car prominently placed in the RIGHT third, close up but entire car within the frame. Orange and apricot sunset sun low in the sky at upper right, layers of lilac mountains and dusky magenta mesas, dark pine and palm silhouettes, small scattered illuminated windows, warm coral pixel cloud streaks. Left third of scene has dark purple roadside forest, atmospheric layered purple foothills for text overlay. Sharp square pixels, carefully stepped diagonals, excellent 16-bit arcade game art, moody violet shadows, lush saturated outrun palette. Cinematic widescreen composition 3:1, no border, no lettering, no UI, no signs, no watermarks.
+The following landscape illustrations use painted game-box art, composed for a wide library thumbnail.
 
 snake.webp
-Use case: stylized-concept. Asset type: landscape 3:2 full bleed game cover art. Neon Serpent: chunky long winding bright lime green arcade snake with a square face, cream pixel eyes and tiny forked red tongue, coiled in an S across a forest green pixel circuit board maze viewed from a dynamic top-down angle, one glossy red pixel apple. Strong green-on-green palette, luminous details. Professional hand-crafted 16-bit SNES pixel art cover illustration, substantial visible square pixel clusters and strong graphic silhouette, sharp stepped edges, extremely limited deliberate color palette. Subject is centered with generous margins for cropping to a wide 16:9 horizontal banner. No titles, no lettering, no logos, no watermarks, no border, no UI.
+An emerald orchard snake with faceted leaf-green scales, expressive bright eyes and a tiny red forked tongue, curling in an S around one large ruby apple. Rich deep teal carved garden lattice behind it. Strong clean central silhouette, charming and energetic.
 
 blocks.webp
-Use case: stylized-concept. Asset type: landscape 3:2 full bleed game cover art. Block Party: large colorful three-dimensional pixel tetrominoes in midair, cascading into a vivid stepped pile of chunky interconnected orange, ochre, coral and purple square tiles at the bottom, dynamic angled composition on an apricot-orange background with subtle pixel star accents. Playful bold and crisp. Professional hand-crafted 16-bit SNES pixel art cover illustration, substantial visible square pixel clusters and strong graphic silhouette, sharp stepped edges, extremely limited deliberate color palette. Subject is centered with generous margins for cropping to a wide 16:9 horizontal banner. No titles, no lettering, no logos, no watermarks, no border, no UI.
+A group of vividly colored chunky tetromino blocks made of translucent faceted enamel and brass, tumbling into a stepped tower in an amber and blue artisan foundry, sparks in soft focus. Each T, square, or L-shaped piece is visibly made of four joined unit cubes.
 
 star.webp
-Use case: stylized-concept. Asset type: landscape 3:2 full bleed game cover art. Starfall Patrol: a heroic white and lavender pixel spaceship with blue cockpit and bright orange thrusters blasting diagonally toward upper right against a deep saturated purple and cobalt starfield, large ringed mauve planet and scattered bright pink enemy ships. Energetic classic space arcade scene. Professional hand-crafted 16-bit SNES pixel art cover illustration, substantial visible square pixel clusters and strong graphic silhouette, sharp stepped edges, extremely limited deliberate color palette. Subject is centered with generous margins for cropping to a wide 16:9 horizontal banner. No titles, no lettering, no logos, no watermarks, no border, no UI.
+An elegant ivory and lavender starfighter with two amber thrusters banking past a huge cobalt planet, multiple smaller purple drones on the horizon, indigo deep space atmosphere.
 
 cards.webp
-Use case: stylized-concept. Asset type: landscape 3:2 full bleed game cover art. Pocket Solitaire: a large fan of ivory playing cards with prominent red hearts and black spades, a small deck with decorative burgundy backs, scattered gold coin sprites on a rich vintage teal green felt card table, beautiful hand-pixeled highlights, dynamic top-down composition. Professional hand-crafted 16-bit SNES pixel art cover illustration, substantial visible square pixel clusters and strong graphic silhouette, sharp stepped edges, extremely limited deliberate color palette. Subject is centered with generous margins for cropping to a wide 16:9 horizontal banner. No titles, no lettering, no logos, no watermarks, no border, no UI.
+Close up on three luxury ivory playing cards on deep turquoise velvet in a Riviera walnut card table. Front ace of hearts with a single prominent red heart, two behind displaying intricate illustrated red and blue royal portraits. Ornate brass and walnut trim, emerald and midnight colors. No text other than small conventional card corner markings.
 
 mines.webp
-Use case: stylized-concept. Create full-bleed 3:2 wide landscape game cover art, a retro brass and amber mine detector with a circular face, red flag planted in terraced dark copper rock, cutaway pixel cavern with little mustard-yellow gems and little spherical metallic mines, atmospheric rusty orange and brown palette. Hand-crafted 16-bit video game pixel art with large visible square pixel clusters, vibrant deliberate limited palette, crisp stepped edges, bold clean graphic composition. Center the main subject for wide cropping. No typography, no borders, no interface, no logos.
+A brass mine-surveyor's lantern illuminates a small arrangement of weathered teal square grid tiles on a dark cavern workbench. One brilliant scarlet survey flag rises from an unrevealed tile, safe opened square marked with one blue 1. Moody amber against cyan and graphite.
 
 net.webp
-Use case: stylized-concept. Create full-bleed 3:2 wide landscape game cover art, close-up of a beautifully detailed navy arcade circuit board with right-angle luminous cyan traces connecting large square neon aqua nodes, cool blue and teal palette, a dark computer panel dotted with glowing blue pinlights. Hand-crafted 16-bit video game pixel art with large visible square pixel clusters, vibrant deliberate limited palette, crisp stepped edges, bold clean graphic composition. Center the main subject for wide cropping. No typography, no borders, no interface, no logos.
+A tactile antique electric switchboard of dark teal enamel square modules, broad cream and gold circuit traces making right angles, a few small glowing emerald terminal lamps and one amber power source. Macro angle, deliberate connected circuit, deep navy shadows.
 
 golfme.webp
-Use case: stylized-concept. Create full-bleed 3:2 wide landscape game cover art, idyllic vivid green pixel-art golf island, a tiny red flag and a white golf ball on a sunny fairway overlooking a bright turquoise pond and green rolling hills, bright blue sky and puffy white pixel clouds. Hand-crafted 16-bit video game pixel art with large visible square pixel clusters, vibrant deliberate limited palette, crisp stepped edges, bold clean graphic composition. Center the main subject for wide cropping. No typography, no borders, no interface, no logos.
+A pristine dimpled white golf ball clearing a gap between two jewel-green coastal fairway ledges on a luminous blue bay, sunny breeze, a small distant red flag. Strong central ball, uncluttered horizontal composition.
+
+sunset.webp
+Rear three-quarter view of a low gleaming violet eighties sports coupe racing along a winding alpine highway above a copper-lit valley, huge orange setting sun, deep plum mountain ridges, painterly burnt orange and purple reflections. No logos.
 
 four.webp
-Use case: stylized-concept. Full bleed wide landscape original game cover art depicting a classic standing cobalt-blue four-in-a-row game board with round amber and lilac tokens in a diagonal winning line, vivid periwinkle palette, a few loose counters. Beautiful 16-bit pixel art illustration with crisp detailed stepped pixel edges, careful pixelling, strong shapes. Centered composition. No titles, interface, logos or borders.
+Close low angle on an elegant art deco rosewood four-in-a-row frame, round sockets holding lilac and golden amber enamel discs, four lilac chips in a clear diagonal. In the distance a copper observatory telescope at twilight.
 
 reversi.webp
-Use case: stylized-concept. Full bleed wide landscape original game cover art depicting polished black and ivory reversi discs on an emerald and dark teal checkered board, close up in isometric perspective, golden streaks of sunlight. Beautiful 16-bit pixel art illustration with crisp detailed stepped pixel edges, careful pixelling, strong shapes. Centered composition. No titles, interface, logos or borders.
+Macro three-quarter view across a jade-green 8x8 reversible-disc board, one ivory enamel disc halfway through a flip among polished black and cream discs, refined Japanese lacquer table and warm shoji-window light.
 
 blackjack.webp
-Use case: stylized-concept. Full bleed wide landscape original game cover art depicting a blackjack hand containing an ace and a king with gold-edged green felt table, juicy jewel toned crimson and turquoise colors, original design. Beautiful 16-bit pixel art illustration with crisp detailed stepped pixel edges, careful pixelling, strong shapes. Centered composition. No titles, interface, logos or borders.
+Ivory ace of spades and king of hearts as a fresh two-card hand on dark green velvet, one fan of elegant teal-and-gold card backs resting in a walnut shoe behind them. Focus on the two face cards, authentic casino table lighting.
 
 pairs.webp
-Use case: stylized-concept. Full bleed wide landscape original game cover art depicting a charming tiny moonlit wildflower garden with eight pairs of flowers scattered on a grid of green tiles beneath a violet starry sky. Beautiful 16-bit pixel art illustration with crisp detailed stepped pixel edges, careful pixelling, strong shapes. Centered composition. No titles, interface, logos or borders.
+A pair of ivory botanical specimen cards both showing matching orange monarch butterflies, surrounded by a few gilt dark-green card backs and deep botanical leaves on an antique naturalist's desk. Golden afternoon light, richly detailed but simple focus.
+
+ctower.webp
+An orange-jacketed art deco climber on the outside of a cylindrical teal skyscraper, violet ledges overhead; dramatic vertiginous bronze dusk skyline.
+
+parking.webp
+Seen from directly above, a shiny cherry-red roadster turns into the one empty gold-striped city parking space beside a row of pastel parked cars. Navy asphalt and street lamps.
+
+slalom.webp
+Bright red alpine skier carving a single blue-white spray of snow around a red slalom gate under sharp blue alpine peaks, low sun.
+
+castn.webp
+Long arching cast of a fishing line from a shaded sandstone shore toward a flashing silver fish in turquoise coastal water.
+
+kite.webp
+Scarlet and golden diamond kite soaring close in the sky, short curling ribbons above tiny distant white rooftops and windswept grasses.
+
+froooog.webp
+Overhead three-quarter view of a fresh emerald frog leaping over a narrow country lane between bright miniature vintage cars, sunlit wet green leaves.
+
+darkcave.webp
+Deep blue limestone cavern, a tiny explorer's single cone of warm lantern light illuminating a gold coin and sharply silhouetted stalactites.
+
+aerialbar.webp
+A tiny aerial gymnast in cobalt and ochre swings from a horizontal bar above soft clouds and a copper airship hangar, strong dark diagonals.
+
+balloon.webp
+Golden and burgundy striped balloon and wicker gondola lifting through pale blue mountain air, billowing pennants tracing the wind.
+
+bblast.webp
+Macro front view of clustered shiny colored glass balls on a deep plum tabletop, one glass group sparkling and popping into colored shards.
+
+breedc.webp
+Emerald, cobalt and amber glass cubes multiplying on a vintage dark puzzle board, an expanding cluster splitting in warm directional light.
+
+bmath.webp
+Mechanical arithmetic instrument with a large ivory dial, engraved plus and equals signs, colorful answer paddles and a sweeping clock hand. No readable words.
+
+balance.webp
+A tiny red-jacketed performer balances a long swaying gold pole vertically with coin-shaped weights under a pale alpine sky.
+
+chargebeam.webp
+Small white science-fiction craft with a luminous turquoise beam cutting through a row of crimson angular space obstacles, dark industrial hangar.
+
+crossline.webp
+Abstract kinetic artwork, two swinging indigo rods with brass pivots cross on a pale designer tabletop at the exact point of a little magenta spark.
+
+descents.webp
+A tiny cream lunar lander descending into a layered deep blue shaft toward a small golden landing ledge, warm thruster lighting the rock walls.
+
+divarr.webp
+Multiple retro scarlet rocket arrows branching apart against a midnight constellation, brass launcher low in frame. Playful arcade illustration.
+
+findastar.webp
+A gold star jewel revealed inside one open cobalt enamel miniature cabinet among a row of closed cabinet doors, strong chiaroscuro.
+
+flipo.webp
+A steel pinball shooting up from violet flippers into luminous teal and coral bricks, midnight blue arcade cabinet, tactile glossy surfaces.
+
+gloop.webp
+An illuminated aquamarine loop snaking through a grid of round gold and coral pegs on an underwater glass tabletop, dramatic overhead detail.
+
+graveler.webp
+A small white aerodynamic glider reversing between cobalt and purple magnetic ceilings in a slim canyon, arc of gold coins.
+
+growth.webp
+Surreal geometric garden with a bright green rectangular stalk rising through a narrow gap between dark angular obstacles, sharpened colored layers.
+
+hexmin.webp
+A honeycomb of red enamel and ivory hexagonal rings rotates toward an empty space on a blue-black astronomical instrument, macro.
+
+interspace.webp
+Narrow silver and red rocket squeezing between two huge copper-red mechanical gates above a blue planet, dramatic negative space.
+
+jujump.webp
+A helmeted little explorer leaps upward from one isolated floating sandstone platform to the next in a bright sky archipelago.
+
+ladderdrop.webp
+A long blue ladder falling between two red-brick rooftop towers, a small orange explorer crossing, copper evening skyline.
+
+lland.webp
+Iconic gold lunar module poised above a softly lit cyan landing pad among dark red jagged lunar terrain and distant Earth.
+
+makemaze.webp
+A glowing golden arrow finding its way through a tiny hand-built plum and ivory brick labyrinth on the desk of an architect, overhead.
+
+mirrorfloor.webp
+An orange explorer suspended between two glass walkways, a slightly faded upside-down reflection below, glowing coins at the seam.
+
+molen.webp
+A playful little charcoal mole peeks from one opening in a carved wooden target grid, other rounded heads half-hidden, bright painted folk-art style.
+
+numberball.webp
+Horizontal pastel billiard balls and a single blue ball arcing toward a line of ceramic number tiles in a mechanical tabletop toy.
+
+orbitman.webp
+Small space-suited acrobat launching along a golden curved orbital trail from one luminous blue planet toward another in deep indigo space.
+
+pairsdrop.webp
+A pair of matching botanical picture tiles revealed among falling blue-backed cards, angled motion and warm workshop light.
+
+pileup.webp
+Narrow leaning tower of glistening colored building blocks extending skyward inside a workshop, one suspended block just about to land.
+
+pinclimb.webp
+A tensioned scarlet climbing cord between brass wall pegs, with a tiny golden climber ascending a plum climbing wall, close-up.
+
+portalj.webp
+Tiny golden explorer leaping across a glowing violet portal over the gap between two suspended dark green industrial platforms.
+
+reflector.webp
+A chrome rotating reflector bending a brilliant cyan bolt back toward a teal flying saucer beside a copper moon.
+
+rollnrope.webp
+An amber-clad runner jumping a swinging loop of rope on a sunlit coastal promenade, line of cord makes a strong circle.
+
+scaffold.webp
+A small copper construction explorer setting angled blue steel scaffolding across a gap in a grand atmospheric foundry.
+
+scrambird.webp
+A tiny ivory and red propeller plane flying through a tight gap between violet industrial towers at sunset, banking toward the viewer.
+
+skyfloor.webp
+Floating blue riveted steel walkways and giant brass ventilation fans drifting over a sea of clouds, tiny red ball following the nearest deck.
+
+subjump.webp
+A yellow retro submarine breaching a glowing turquoise sea above violet underwater spires, spray silhouetted against dawn.
+
+swingby.webp
+An ivory spacecraft swinging around the curved edge of a massive ochre planet, sweeping gold orbital path leading into star-filled indigo.
+
+teeter.webp
+A polished ivory ball poised on one balanced walnut seesaw above a row of angled seesaws and jewel-colored bins, tactile wooden toy.
+
+thanoi.webp
+Three vertical golden rods and stacks of graduated jewel-toned wooden Hanoi disks on an antique lacquer puzzle table, dramatic grazing light.
+
+ttfence.webp
+Bright red and blue wooden fence pieces forming one tight enclosure on a sage green square grid, overhead miniature meadow diorama.
+
+twolane.webp
+Top-down racing scene, a scarlet open-wheel car switching between two winding midnight-blue lanes and a gold coin ahead.
+
+wiper.webp
+Close interior view through a rain-dappled vintage windshield as one curved wiper sweeps a clear arc through bright city reflections.
+
+zartan.webp
+A small jungle adventurer swinging on a thick vine over a fern-lined ravine, warm light filtering through layers of emerald leaves.
+
+blackbox.webp
+Overhead cutaway of a dark enamel optical puzzle box: hidden glossy spheres and straight scarlet laser beams reflecting at its brass ports.
+
+bridges.webp
+Tiny verdant islands connected by single and double wooden footbridges over turquoise water. Beautiful isometric miniature network.
+
+cube.webp
+One ivory cube with a vivid glazed cobalt face rolling off a cobalt square on a honey-colored wooden checker grid, strong geometric shadow.
+
+dominosa.webp
+A close-up of beautiful ivory and ebony dominoes neatly fitting into a rectangular oak tray, brass dividers, dramatic warm side light.
+
+fifteen.webp
+Numbered sliding tiles carved in honey-colored wood inside a square walnut frame with one conspicuous empty space, tactile macro.
+
+filling.webp
+A finely ruled ivory puzzle grid partitioned into small clumps of colored numbered ceramic squares, editorial art-print look.
+
+flip.webp
+Checkerboard of dark navy and warm white square lamps, a small cross-shaped group flipping from dark to light, brushed brass.
+
+flood.webp
+A wave of teal paint flowing through a connected region of a jewel-colored enamel mosaic grid, macro detail, strong blocks of color.
+
+galaxies.webp
+Symmetric sets of ivory polygon tiles orbiting tiny glowing bronze centers on a midnight blue drafting table, galaxy motif, precise geometry.
+
+guess.webp
+A golden codebreaker tray with four vivid polished red blue yellow green pegs in a row and tiny white and black scoring pins, oblique close-up.
+
+inertia.webp
+An icy blue ball sliding among silver blocks and luminous diamond-shaped turquoise gems on a frosty geometric board.
+
+keen.webp
+Ivory arithmetic tiles divided into small sharply inked cages on a vintage mathematician's drafting table, golden dividers, a few small digits and math signs.
+
+lightup.webp
+A single glowing brass and amber bulb lighting a horizontal and a vertical corridor of a dark slate square grid, warm pools of light.
+
+loopy.webp
+A single continuous crimson string loop threaded around brass nails on a cream ruled puzzle board, striking shadow and clean geometry.
+
+magnets.webp
+Horizontal red-and-blue bar magnets tile a maple puzzle tray, N and S ends, contrasting poles, rich tactile enamel.
+
+map.webp
+Four distinct rich colors on adjoining paper regions of an antique hand-cut map, warm cartographer's studio, no words or country borders.
+
+mosaic.webp
+An unfinished geometric black-and-ivory square mosaic with a small recognizable bird emerging from the pattern, a few numbered clue tiles.
+
+netslide.webp
+A sliding row of teal circuit tiles with bright gold copper tracks and one glowing central node, slightly raised edges reveal motion.
+
+palisade.webp
+Isometric miniature wooden palisade fences dividing a meadow grid into equal-size patches, warm light, clear clean fence layout.
+
+pattern.webp
+Black and ivory tiled nonogram grid revealing a bold leaf silhouette with subtle small clue marks along top and left, elegant Japanese puzzle book.
+
+pearl.webp
+A scarlet line turning past luminous white and black pearls laid on a warm gridded ivory board, a single clear loop.
+
+pegs.webp
+Luxurious polished emerald glass solitaire marbles in a cross-shaped wooden peg board with a single empty brass socket at the center.
+
+range.webp
+Top-down small cream numerals on ivory squares looking along the clear lines of sight between a few deep black opaque blockers.
+
+rect.webp
+An architect's carefully inked grid divided into cream, teal and amber rectangles of different areas, a single brass square ruler at the edge.
+
+samegame.webp
+Clusters of vibrant red, blue and green glazed square tiles collapsing into an empty space inside a handcrafted wooden tray.
+
+signpost.webp
+A path of beautifully embossed golden directional arrows on dark blue and ivory ceramic tiles, sweeping diagonally toward a brass star.
+
+singles.webp
+An ivory numbered grid with selected duplicate squares blacked in by dark ink, fountain pen at the margin, elegant close-up of the puzzle.
+
+sixteen.webp
+Square tile tray with a horizontal row of ivory numbered tiles sliding sideways under a brass arrow, dark walnut and blue enamel, macro.
+
+slant.webp
+Diagonal blue and amber inlaid strokes sweeping across individual squares like a maze across graph paper, round nailhead clue markers.
+
+solo.webp
+A Japanese-style sudoku notebook with strong 3-by-3 blocks and a few crisp hand-set black numerals on warm paper, elegant blue pencil beside it.
+
+tents.webp
+Small burnt-orange canvas tents paired with evergreen trees in a gridded sage meadow, a miniature campsite seen at a shallow overhead angle.
+
+towers.webp
+A miniature skyline of cream and teal towers at different heights on a regular square board, a sight line between their rooftops.
+
+tracks.webp
+A curving miniature railway track pieced together across a numbered map grid, warm wood ties, brass rails, bottle-green landscape.
+
+twiddle.webp
+A two-by-two group of wooden number blocks rotating as a square inside a larger grid, round brass pivot moving the four blocks.
+
+undead.webp
+A playful translucent blue ghost, a tiny plum vampire and a green zombie peering around angled silver mirrors on an atmospheric puzzle board.
+
+unequal.webp
+Cream ceramic number tiles separated by bold dark greater-than and less-than symbols on a rosewood logic board, striking geometric close-up.
+
+unruly.webp
+Alternating polished ebony and ivory square stones partially filling a muted indigo puzzle grid, two contrasting rows visible in perspective.
+
+untangle.webp
+Five glowing brass pins on walnut linked by taut turquoise cords, two crossed lines being spread outward into a clean geometric net, overhead.
 
 merge.webp
-Use case: stylized-concept. Full bleed wide landscape original game cover art depicting a stack of chunky isometric number tiles embossed with 2, 4, 8, 16 on their faces, on marigold yellow background with geometric golden light and orange shadows. Beautiful 16-bit pixel art illustration with crisp detailed stepped pixel edges, careful pixelling, strong shapes. Centered composition. No titles, interface, logos or borders.
+Ceramic sliding number tiles cascading into one tile stamped 2048 in a sunlit Mediterranean pottery workshop, cobalt glaze, rich terracotta.

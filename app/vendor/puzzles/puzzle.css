@@ -100,6 +100,8 @@ div[tabindex]:focus-visible {
 #gamemenu {
   margin-bottom: 0;
   flex-shrink: 0;
+  position: relative;
+  z-index: 2;
 }
 #puzzlecanvas {
   width: auto;
@@ -139,6 +141,7 @@ div[tabindex]:focus-visible {
 #board-area {
   flex: 1;
   min-height: 0;
+  contain: size;
   position: relative;
   display: flex;
   justify-content: center;
@@ -156,4 +159,61 @@ div[tabindex]:focus-visible {
   width: 100%;
   height: auto;
   display: block;
+}
+
+body {
+  background: linear-gradient(115deg, #0a1524e8, #111523c9, #081421ed),
+    var(--cover-art, none) center / cover fixed, #111723;
+}
+#resizable #puzzlecanvas {
+  box-shadow: 0 0 0 3px #161923, 0 0 0 4px #d6c3a977, 0 14px 34px #0007;
+}
+#gamemenu > ul {
+  background: #101824f2;
+  border: 1px solid #aca8ac50;
+  border-radius: 9px;
+  padding: 3px;
+}
+#puzzlecanvas {
+  filter: sepia(.16) saturate(.78) contrast(.96);
+}
+
+html { --rail: #744a32; }
+html[data-material="circuit"] { --rail: #537380; }
+html[data-material="field"] { --rail: #7e7952; }
+html[data-material="wood"] { --rail: #99683d; }
+body {
+  background: linear-gradient(102deg, #1119226e, #0c141d9e), var(--desktop, none) center / cover fixed, #16212a;
+}
+#board-area { max-width: min(940px, 96%); }
+#resizable #puzzlecanvas {
+  filter: none;
+  border-radius: 2px;
+  box-shadow: 0 0 0 2px #291e24, 0 0 0 5px var(--rail), 0 0 0 6px #e3c797,
+    0 10px 26px #0009;
+  font-family: DM, sans-serif;
+  font-weight: 650;
+}
+#gamemenu > ul { background: #202a2b; border-color: #b99d72; }
+#gamemenu li { background: #253336; }
+#statusbar:not(:empty) { background: #172229ed; color: #f2dfbb; }
+
+#puzzle-message {
+  max-width: min(360px, 85vw);
+  border: 1px solid #b99d72;
+  border-radius: 9px;
+  background: #172729;
+  color: #fff2d7;
+  padding: 16px 20px;
+  text-align: center;
+}
+#puzzle-message::backdrop { background: #0d151ba8; }
+#puzzle-message p { margin: 0 0 12px; }
+#puzzle-message button {
+  padding: 5px 20px;
+  border: 1px solid #a99768;
+  border-radius: 5px;
+  background: #ead4a3;
+  color: #253138;
+  font: inherit;
 }

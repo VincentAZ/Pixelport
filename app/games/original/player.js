@@ -33,7 +33,11 @@ function hud(primary, secondary = "") {
   document.querySelector("#metric").textContent = primary;
   document.querySelector("#secondary").textContent = secondary;
 }
-function prompt(title, message, label, action) {
+function prompt(title, message, label, action, matchResult) {
+  document
+    .querySelector("#game")
+    .classList.toggle("completed-match", !!matchResult);
+  overlay.dataset.result = matchResult || "";
   document.querySelector("#overlay-title").textContent = title;
   document.querySelector("#overlay-text").textContent = message;
   startButton.textContent = label;

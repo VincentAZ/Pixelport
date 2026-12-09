@@ -67,7 +67,9 @@ function update() {
   rope.angle += rope.speed * 0.05;
   const a = wrap(rope.angle - PI / 2, -PI, PI);
   const ry = 91 - rope.size / 2 - rope.radius + sin(rope.angle) * rope.radius;
-  box(rope.x + cos(rope.angle) * rope.radius, ry, rope.size, rope.size);
+  const ropeX = rope.x + cos(rope.angle) * rope.radius;
+  arcadeArt.actor("wheel", ropeX, ry, rope.size, rope.size,
+    () => box(ropeX, ry, rope.size, rope.size), rope.angle);
   text(`${rope.count}`, 50, 10);
   if (pa * a < 0 && abs(a) < PI / 2) {
     if (player.mode === "jump") {
@@ -119,13 +121,13 @@ function update() {
       }
     }
   }
-  const c1 = char("a", player.pos.x, player.pos.y - 3).isColliding.rect.black;
-  const c2 = char(
-    player.mode === "jump" || player.mode === "run" ? "c" : "b",
-    player.pos.x,
-    player.pos.y + 3
-  ).isColliding.rect.black;
-  if (c1 || c2) {
+  const isMoving = player.mode === "jump" || player.mode === "run";
+  const collision = arcadeArt.actor(isMoving ? "stride" : "runner", player.pos.x, player.pos.y, 7, 12, () => {
+    const top = char("a", player.pos.x, player.pos.y - 3);
+    const feet = char(isMoving ? "c" : "b", player.pos.x, player.pos.y + 3);
+    return top.isColliding.rect.black || feet.isColliding.rect.black;
+  });
+  if (collision) {
     play("explosion");
     end();
   }

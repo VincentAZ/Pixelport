@@ -178,18 +178,12 @@ function update() {
   });
   times(numberCount, (y) =>
     times(numberCount, (x) => {
-      let n = currentNumbers[x][y];
-      if (n >= 10) {
-        n -= 10;
-        color("red");
-      } else {
-        color(
-          hitTicks > 0 && x === hitPos.x && y === hitPos.y ? "green" : "blue"
-        );
-      }
-      text(`${n}`, x * 11 + 6, y * 11 + 6 + numbersY, {
-        scale: { x: 2, y: 2 },
-      });
+      const value = currentNumbers[x][y];
+      const revealed = value >= 10;
+      const hit = hitTicks > 0 && x === hitPos.x && y === hitPos.y;
+      const cx = x * 11 + 6, cy = y * 11 + 6 + numbersY;
+      paintNumber(cx, cy, value % 10, revealed, hit);
+
     })
   );
   hitTicks -= sqrt(difficulty);
@@ -217,4 +211,40 @@ function update() {
   function getRandomNumber() {
     return rndi(1, clamp((sqrt(difficulty) - 1) * 5 + 2.5, 1, 10));
   }
+}
+
+// The digits are the puzzle. The mole is visible only after the game reveals it.
+const digitTiles = new Map();
+let digitContext;
+function paintNumber(cx, cy, digit, revealed, highlighted) {
+  const style = revealed ? "shown" : highlighted ? "pressed" : "idle";
+  const key = style + digit;
+  if (!digitTiles.has(key)) {
+    const tile = document.createElement("canvas");
+    tile.width = tile.height = 52;
+    const ink = tile.getContext("2d");
+    ink.fillStyle = "#4d392b";
+    ink.beginPath();
+    ink.roundRect(1, 2, 50, 49, 7);
+    ink.fill();
+    const face = ink.createLinearGradient(0, 0, 10, 48);
+    face.addColorStop(0, revealed ? "#fff1cb" : highlighted ? "#b9dfb7" : "#f9e1b4");
+    face.addColorStop(1, revealed ? "#e5a37d" : highlighted ? "#7bb793" : "#d7bf92");
+    ink.fillStyle = face;
+    ink.beginPath();
+    ink.roundRect(2, 1, 48, 46, 6);
+    ink.fill();
+    ink.textAlign = revealed ? "right" : "center";
+    ink.textBaseline = "middle";
+    ink.font = (revealed ? "bold 28px" : "bold 35px") + " Georgia, serif";
+    ink.fillStyle = revealed ? "#8b352a" : "#244954";
+    ink.fillText(digit, revealed ? 48 : 26, 25);
+    digitTiles.set(key, tile);
+  }
+  digitContext ??= document.querySelector("canvas").getContext("2d");
+  digitContext.save();
+  digitContext.imageSmoothingEnabled = true;
+  digitContext.drawImage(digitTiles.get(key), cx-5.25, cy-5.25, 10.5, 10.5);
+  digitContext.restore();
+  if (revealed) arcadeArt.paint("mole", cx-1.8, cy, 6.5, 5.5);
 }

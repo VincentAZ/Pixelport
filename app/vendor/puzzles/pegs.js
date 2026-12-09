@@ -117,6 +117,8 @@ var colours = [];
 
 var Module = {
   'preRun': function () {
+    addRunDependency('pixelport-board-art');
+    puzzleArt.ready.then(() => removeRunDependency('pixelport-board-art'));
     // Merge environment variables from HTML script elements.
     // This means you can add something like this to the HTML:
     // <script id="environment" type="application/json">
@@ -1868,11 +1870,29 @@ function _js_canvas_clip(dr, x, y, w, h) {
   ctx.rect(x, y, w, h);
   ctx.clip();
 }
+let previousPegCircle;
 function _js_canvas_draw_circle(dr, x, y, r, fill, outline) {
+  // A peg is emitted as two concentric circles. Paint one marble, retaining
+  // the native alternate-color ring around a selected or keyboard-focused peg.
+  if (puzzleArt.parts.marble && puzzleArt.parts.socket) {
+    const inner = previousPegCircle && previousPegCircle.x === x && previousPegCircle.y === y && previousPegCircle.r > r;
+    previousPegCircle = { x, y, r };
+    if (!inner) {
+      puzzleArt.piece(ctx, fill < 3 ? "socket" : "marble", x-r, y-r, 2*r, 2*r);
+    }
+    if (fill === 1 || fill === 4) {
+      ctx.beginPath();
+      ctx.arc(x, y, r - .5, 0, 2 * Math.PI);
+      ctx.strokeStyle = "#fff6a9";
+      ctx.lineWidth = Math.max(2,r * .12);
+      ctx.stroke();
+    }
+    return;
+  }
   ctx.beginPath();
   ctx.arc(x + 0.5, y + 0.5, r, 0, 2 * Math.PI);
   if (fill >= 0) {
-    ctx.fillStyle = colours[fill];
+    ctx.fillStyle = r > 3 ? puzzleArt.circle(ctx, x, y, r, colours[fill]) : colours[fill];
     ctx.fill();
   }
   ctx.lineWidth = '1';
@@ -1911,8 +1931,7 @@ function _js_canvas_draw_poly(dr, pointptr, npoints, fill, outline) {
   ctx.stroke();
 }
 function _js_canvas_draw_rect(dr, x, y, w, h, colour) {
-  ctx.fillStyle = colours[colour];
-  ctx.fillRect(x, y, w, h);
+  puzzleArt.rect(ctx, x, y, w, h, colours[colour], colour);
 }
 function _js_canvas_draw_text(x, y, halign, colour, fontsize, monospaced, text) {
   canvas_set_font(ctx, fontsize, monospaced);
@@ -2004,7 +2023,8 @@ function _js_canvas_free_blitter(bl) {
   blitters.delete(bl);
 }
 function _js_canvas_get_preferred_size(wp, hp) {
-  if (containing_div !== null) {
+  // A hidden player has no layout yet. Use the native default until it reopens.
+  if (containing_div && containing_div.clientWidth > 0 && containing_div.clientHeight > 0) {
     var dpr = window.devicePixelRatio || 1;
     setValue(wp, containing_div.clientWidth * dpr, "i32");
     setValue(hp, containing_div.clientHeight * dpr, "i32");
@@ -2133,7 +2153,7 @@ function _js_enable_undo_redo(undo, redo) {
   disable_menu_item(redo_button, redo == 0);
 }
 function _js_error_box(ptr) {
-  alert(UTF8ToString(ptr));
+  (window.showPuzzleMessage || window.alert)(UTF8ToString(ptr));
 }
 function _js_focus_canvas() {
   onscreen_canvas.focus();
@@ -2208,7 +2228,7 @@ function _js_select_preset(n) {
   menuform.elements["preset"].value = n;
 }
 function _js_set_colour(colour_number, colour_string) {
-  colours[colour_number] = UTF8ToString(colour_string);
+  colours[colour_number] = puzzleArt.palette(UTF8ToString(colour_string), colour_number);
   if (colour_number == 0) document.documentElement.style.setProperty("--puzzle-background", colours[colour_number]);
 }
 function _js_update_key_labels(lsk_ptr, csk_ptr) {

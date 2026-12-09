@@ -90,8 +90,8 @@ function update() {
     b.pos.y += scr;
     b.angle += b.vel.x * 0.03 + b.vel.y * 0.02;
     color("black");
-    const c = arc(b.pos, ballRadius, 3, b.angle, b.angle + PI * 2).isColliding
-      .rect;
+    const c = arcadeArt.actor("glassball", b.pos.x, b.pos.y, ballRadius * 2.4, ballRadius * 2.4,
+      () => arc(b.pos, ballRadius, 3, b.angle, b.angle + PI * 2), b.angle, "grayscale(.9) brightness(1.6)").isColliding.rect;
     if (c.red || c.cyan) {
       addScore(b.multiplier * balls.length, b.pos);
       b.multiplier++;

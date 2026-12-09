@@ -77,7 +77,8 @@ function update() {
       return true;
     }
     p.pos.y += scr;
-    const c = arc(p.pos, p.radius).isColliding.rect;
+    const c = arcadeArt.actor("planet", p.pos.x, p.pos.y, 2*p.radius, 2*p.radius,
+      () => arc(p.pos, p.radius), 0, ["", "hue-rotate(90deg)", "sepia(.8)", "grayscale(.9) brightness(1.15)"][Math.floor(p.radius) % 4]).isColliding.rect;
     if (p !== man.planet && c.black) {
       return true;
     }
@@ -126,16 +127,18 @@ function update() {
   man.target.set(man.planet.pos).addWithAngle(a, man.planet.radius);
   man.pos.add(vec(man.target).sub(man.pos).mul(0.1));
   color("cyan");
-  const p1 = vec(man.pos).addWithAngle(a, 4);
-  const p2 = vec(p1).addWithAngle(a + PI * 0.75, 3);
-  line(p1, p2, 2);
-  p2.set(p1).addWithAngle(a - PI * 0.75, 3);
-  line(p1, p2, 2);
-  p2.set(p1).addWithAngle(a, 4);
-  line(p1, p2, 2);
-  p2.set(p1).addWithAngle(a - PI * 0.3, 3);
-  p1.addWithAngle(a + PI * 0.3, 3);
-  line(p1, p2, 2);
+  arcadeArt.actor("astronaut", man.pos.x, man.pos.y, 7, 4.5, () => {
+    const p1 = vec(man.pos).addWithAngle(a, 4);
+    const p2 = vec(p1).addWithAngle(a + PI * 0.75, 3);
+    line(p1, p2, 2);
+    p2.set(p1).addWithAngle(a - PI * 0.75, 3);
+    line(p1, p2, 2);
+    p2.set(p1).addWithAngle(a, 4);
+    line(p1, p2, 2);
+    p2.set(p1).addWithAngle(a - PI * 0.3, 3);
+    p1.addWithAngle(a + PI * 0.3, 3);
+    line(p1, p2, 2);
+  }, a);
   if (man.planet.pos.y - man.planet.radius > 99) {
     play("explosion");
     end();

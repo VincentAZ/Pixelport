@@ -1,35 +1,112 @@
-const name = new URLSearchParams(location.search).get("game");
-window.pixelportState = (state) => {
-  document.body.dataset.gameState = state;
-  if (state === "gameOver" && !window.isReplaying) {
-    const bestKey = "pixelport.best." + name;
-    const best = Math.max(
-      Number(localStorage.getItem(bestKey)) || 0,
-      Math.floor(window.score || 0),
+const id = new URLSearchParams(location.search).get("game");
+const catalog = await fetch("../../arcades.json").then((response) =>
+  response.json(),
+);
+const game = catalog.find((entry) => entry.id === id);
+if (!game) throw Error("Unknown arcade game");
+
+const hud = document.querySelector(".stage-hud");
+const card = document.querySelector("#run-card");
+const bestKey = "pixelport.best." + id;
+let bestScore = Math.max(0, Number(localStorage.getItem(bestKey)) || 0);
+let stage = 1;
+let lastRun;
+const target = (stage) => (game.stagePoints * stage * (stage + 1)) / 2;
+
+window.pixelportScore = (score) => {
+  if (window.isReplaying) return;
+  const points = Math.floor(score);
+  const completed = Math.floor(
+    (Math.sqrt(1 + (8 * Math.max(0, points)) / game.stagePoints) - 1) / 2,
+  );
+  if (completed >= stage) {
+    window.pixelportClear(
+      completed === stage
+        ? "Stage " + stage + " cleared"
+        : "Stages " + stage + "–" + completed + " cleared",
+      { count: completed - stage + 1, stage: completed },
     );
-    window.writeGameSave(bestKey, best);
+    stage = completed + 1;
   }
+  const start = target(stage - 1),
+    goal = target(stage);
+  hud.querySelector("strong").textContent = "Score " + points;
+  hud.querySelector("small").textContent = "Best " + bestScore;
+  hud.querySelector("span").textContent = "Stage " + stage + " · Goal " + goal;
+  const meter = hud.querySelector("progress");
+  meter.value = Math.max(0, (points - start) / (goal - start));
+};
+
+function summary() {
+  document.querySelector("#run-title").textContent = lastRun
+    ? "Run finished"
+    : game.name;
+  document.querySelector("#run-info").textContent = lastRun
+    ? "Score " + lastRun.score + " · Personal best " + lastRun.best
+    : game.controls;
+  const targetText =
+    lastRun?.stage > 0
+      ? "Stage " + lastRun.stage + " cleared"
+      : "Reach " + game.stagePoints + " points to clear Stage 1";
+  document.querySelector("#run-stage").textContent = targetText;
+  document.querySelector("#run-key").textContent = lastRun
+    ? "Click or press Space to play again"
+    : "Click or press Space to play";
+}
+window.pixelportEndRun = (score) => {
+  if (window.isReplaying) return;
+  const points = Math.floor(score);
+  const best = Math.max(Number(localStorage.getItem(bestKey)) || 0, points);
+  window.writeGameSave(bestKey, best);
+  bestScore = best;
+  lastRun = { score: points, best, stage: stage - 1 };
+  summary();
+};
+window.pixelportState = (state) => {
+  const previous = document.body.dataset.gameState;
+  if (state === "inGame" && previous !== "rewind") {
+    stage = 1;
+    lastRun = null;
+  }
+  document.body.dataset.gameState = state;
+  card.hidden = state !== "gameOver" && state !== "title";
+  hud.hidden = state !== "inGame";
+  if (!card.hidden) summary();
   parent.postMessage({ type: "pixelport-state", state }, location.origin);
 };
-if (/^[a-z0-9]+$/.test(name)) {
-  const script = document.createElement("script");
-  script.src = name + ".js";
-  script.onload = () => {
-    // Use the canvas renderer for consistent offline and software-GPU playback.
-    window.options = window.options || {};
-    window.options.theme = ["dark", "pixel", "shapeDark", "crt"].includes(
-      window.options.theme,
-    )
-      ? "dark"
-      : "simple";
-    window.options.isCapturing = false;
-    window.options.isMinifying = false;
-    window.options.highScore = Math.max(
-      0,
-      Number(localStorage.getItem("pixelport.best." + name)) || 0,
-    );
-    window.onLoad();
-    window.setGameMuted(window.pixelportMuted);
-  };
-  document.head.append(script);
-}
+document.body.style.setProperty(
+  "--cover-art",
+  `url("../../assets/covers/${id}.webp")`,
+);
+const backdrop = new Image();
+backdrop.src = `../../assets/scenes/${id}-field.webp`;
+document.body.style.setProperty("--backdrop", `url("${backdrop.src}")`);
+const script = document.createElement("script");
+script.src = id + ".js";
+const loaded = new Promise((resolve, reject) => {
+  script.onload = resolve;
+  script.onerror = reject;
+});
+document.head.append(script);
+const [hasBackdrop] = await Promise.all([
+  backdrop.decode().then(
+    () => true,
+    () => false,
+  ),
+  loaded,
+  window.arcadeArt.ready,
+  window.arcadeSurface.ready,
+]);
+window.options ??= {};
+window.options.theme = ["dark", "pixel", "shapeDark", "crt"].includes(
+  window.options.theme,
+)
+  ? "dark"
+  : "simple";
+window.options.isCapturing = false;
+window.options.isMinifying = false;
+window.options.highScore = bestScore;
+window.options.isShowingScore = false;
+if (hasBackdrop) window.options.backdrop = backdrop;
+window.onLoad();
+window.setGameMuted(window.pixelportMuted);

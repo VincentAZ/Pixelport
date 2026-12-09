@@ -61,16 +61,19 @@ function update() {
     end();
   }
   color("black");
-  bar(pillar.x, 90, pillar.length, 3, pillar.angle - PI / 2, 0);
-  color("red");
-  bar(
-    pillar.x,
-    90,
-    clamp(pillar.length, 0, minLength),
-    3,
-    pillar.angle - PI / 2,
-    0
-  );
+  const middle = vec(pillar.x,90).addWithAngle(pillar.angle-PI/2, pillar.length/2);
+  arcadeArt.actor("rod", middle.x, middle.y, pillar.length, 3.5, () => {
+    bar(pillar.x, 90, pillar.length, 3, pillar.angle - PI / 2, 0);
+    color("red");
+    bar(
+      pillar.x,
+      90,
+      clamp(pillar.length, 0, minLength),
+      3,
+      pillar.angle - PI / 2,
+      0
+    );
+  }, pillar.angle-PI/2);
   color("purple");
   if (box(tp, 5).isColliding.rect.light_black) {
     play("explosion");
@@ -93,7 +96,7 @@ function update() {
     c.pos.x += scr;
     c.vel.y += 0.03;
     c.vel.mul(0.98);
-    const cl = box(c.pos, 5).isColliding.rect;
+    const cl = arcadeArt.actor("coin", c.pos.x, c.pos.y, 5, 5, () => box(c.pos, 5)).isColliding.rect;
     if (cl.black || cl.red || cl.purple) {
       play(cl.purple ? "powerUp" : "coin");
       times(cl.purple ? 3 : 1, (i) => {

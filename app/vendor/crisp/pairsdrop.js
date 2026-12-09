@@ -77,7 +77,7 @@ function update() {
         text(`${["J", "Q", "K"][c.n - 10]}`, c.pos);
       }
     } else {
-      char("b", c.pos);
+      arcadeArt.actor("cardback", c.pos.x, c.pos.y, 8.5, 10.5, () => char("b", c.pos));
       if (
         c.vy === 0 &&
         input.isJustPressed &&

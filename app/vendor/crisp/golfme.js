@@ -35,7 +35,7 @@ function update() {
   rect(0, 90, width, 9);
   rect(width + space, 90, 200, 9);
   color("green");
-  playerCollision = box(p, 9, 9);
+  playerCollision = arcadeArt.actor("golfball", p.x, p.y, 9, 9, () => box(p, 9, 9));
   if (p.x < 0 || p.y > 99) {
     play("lucky");
     end();

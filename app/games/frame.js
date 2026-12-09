@@ -1,5 +1,8 @@
 // Shared lifecycle for self-contained game frames.
 window.pixelportPaused = false;
+window.pixelportClear = (title, details = {}) => {
+  parent.postMessage({ type: "pixelport-clear", title, ...details }, location.origin);
+};
 window.pixelportMuted = localStorage.getItem("pixelport.muted") === "true";
 window.writeGameSave = (key, value) => {
   try {
@@ -58,7 +61,7 @@ window.setGameMuted = (muted) => {
 window.addEventListener(
   "keydown",
   (event) => {
-    if (event.key === "Escape" && !document.querySelector("#dlgform")) {
+    if (event.key === "Escape" && !document.querySelector("#dlgform, dialog[open]")) {
       event.preventDefault();
       event.stopImmediatePropagation();
       parent.postMessage({ type: "pixelport-pause" }, location.origin);

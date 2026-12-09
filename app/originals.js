@@ -25,7 +25,7 @@ const entries = [
     "Pocket Solitaire",
     "Cards",
     "Build four foundations from ace to king in classic Klondike.",
-    "Click the stock to draw one card. Select a face-up card, then its destination. Tableau piles descend in alternating colors. Move kings into empty columns and build foundations by suit.",
+    "Click an exposed face-down card to flip it. Click the stock or drag its top card to the waste pile, then flip the drawn card yourself. Drag face-up cards or runs onto the next higher rank of the opposite color. You can also select a card and then its destination. Move kings into empty columns and build foundations by suit from ace to king.",
   ],
   [
     "sunset",
@@ -39,21 +39,21 @@ const entries = [
     "Four in a Row",
     "Strategy",
     "Connect four discs before your computer opponent.",
-    "Choose a column to drop a lilac disc. Four in a line horizontally, vertically, or diagonally wins.",
+    "Choose the computer difficulty before your first move. Choose a column to drop a lilac disc. Four in a line horizontally, vertically, or diagonally wins.",
   ],
   [
     "reversi",
     "Reversi",
     "Strategy",
     "Turn the board in your favor, one line at a time.",
-    "Place a light disc on a marked square to sandwich and flip a line of dark discs. The most discs at the end wins. A player with no legal move passes.",
+    "Choose the computer difficulty before your first move. Place a light disc on a marked square to sandwich and flip a line of dark discs. The most discs at the end wins. A player with no legal move passes.",
   ],
   [
     "blackjack",
     "Twenty One",
     "Cards",
     "Play a hand against the dealer and get as close to 21 as you can.",
-    "Hit to draw, or stand to keep your total. Aces count as 1 or 11. The dealer draws to 17. Go over 21 and the hand is lost.",
+    "Hit to draw, or stand to keep your total. Aces count as 1 or 11. Choose a difficulty before dealing. On Easy you see the dealer’s hand and your next draw. The dealer stands on 15. On Normal the dealer stands on 17. On Hard the dealer hits soft 17 and keeps drawing while below your total. Go over 21 and the hand is lost.",
   ],
   [
     "pairs",

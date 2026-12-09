@@ -40,7 +40,7 @@ function update() {
     s.y += (30 - s.y) * 0.1;
   }
   color("green");
-  if (box(p, s).isColliding.rect.red) {
+  if (arcadeArt.actor("rocket", p.x, p.y, s.y, s.x, () => box(p, s), Math.PI / 2).isColliding.rect.red) {
     play("explosion");
     end();
   }

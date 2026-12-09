@@ -1,0 +1,14 @@
+The bundled WebAssembly modules use Simon Tatham's Portable Puzzle Collection
+20260923.616da16. Pixelport exposes the native game status and counts each
+new player move that finishes a board. Restoring a save, undoing, redoing
+and using Solve never increase the native completion counter.
+
+To reproduce the binaries, apply pixelport-status.patch at the upstream root
+and build with Emscripten 3.1.69:
+  patch -p1 < pixelport-status.patch
+  emcmake cmake -S . -B build -DCMAKE_BUILD_TYPE=Release '-DCMAKE_C_FLAGS_RELEASE=-O2 -sASSERTIONS=1'
+  cmake --build build --target net
+Use the other bundled game IDs in place of net. Each .wasm pairs with its
+checked-in JavaScript frontend, which includes Pixelport's visual treatment.
+Upstream archive SHA-256:
+cc419c8060b4e22be398aa03e30651fbce146eee510645c303fb6f5f1b77b78e

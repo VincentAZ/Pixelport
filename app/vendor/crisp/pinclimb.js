@@ -70,7 +70,8 @@ function update() {
   remove(pins, (p) => {
     p.y += scr;
     // Draw a box and check if it collides with other black rectangles or lines.
-    if (box(p, 3).isColliding.rect.black && p !== cord.pin) {
+    const pin = arcadeArt.actor("climbingpin", p.x, p.y, 4, 4, () => box(p, 3));
+    if (pin.isColliding.rect.black && p !== cord.pin) {
       nextPin = p;
     }
     return p.y > 102;

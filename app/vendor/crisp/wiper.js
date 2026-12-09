@@ -49,7 +49,9 @@ function update() {
     wiperVa *= -1;
   }
   color("black");
-  bar(50, 110, 36, 6, wiperAngle, -0.7);
+  const bladeCenter = vec(50, 110).addWithAngle(wiperAngle, 36 * 1.2);
+  arcadeArt.actor("blade", bladeCenter.x, bladeCenter.y, 40, 6,
+    () => bar(50, 110, 36, 6, wiperAngle, -0.7), wiperAngle);
   nextRainTicks--;
   if (nextRainTicks < 0) {
     rains.push({ pos: vec(rnd(10, 90), rnd(20)), size: 2 });
@@ -75,7 +77,9 @@ function update() {
     }
     r.pos.y += sqrt(r.size - 1.9) * 0.3 * sqrt(difficulty);
     color("cyan");
-    if (isRemoved || box(r.pos, sqrt(r.size)).isColliding.rect.black) {
+    const radius = sqrt(r.size);
+    if (isRemoved || arcadeArt.actor("drop", r.pos.x, r.pos.y, radius, radius*1.3,
+      () => box(r.pos, radius)).isColliding.rect.black) {
       play("powerUp");
       addScore(ceil(r.size - 1), r.pos);
       return true;

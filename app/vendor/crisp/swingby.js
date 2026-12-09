@@ -63,7 +63,8 @@ function update() {
     );
     if (d < 99 + r) {
       s.screenPos.set(s.pos).sub(ship.pos).add(shipScreenPos);
-      arc(s.screenPos, r - 2, 5);
+      arcadeArt.actor("planet", s.screenPos.x, s.screenPos.y, 2*r, 2*r,
+        () => arc(s.screenPos, r - 2, 5), 0, ["", "hue-rotate(90deg)", "sepia(.8)", "grayscale(.9) brightness(1.15)"][Math.floor(s.radius) % 4]);
     } else {
       s.screenPos.set(999, 999);
     }
@@ -93,7 +94,9 @@ function update() {
   ship.vel.addWithAngle(a, difficulty * 0.01);
   particle(shipScreenPos, 0.5, 1, a + PI, PI / 8);
   ship.pos.add(ship.vel);
-  if (bar(shipScreenPos, 3, 3, ship.vel.angle).isColliding.rect.black) {
+  const shipHit = arcadeArt.actor("pilot", shipScreenPos.x, shipScreenPos.y, 5, 3,
+    () => bar(shipScreenPos, 3, 3, ship.vel.angle), ship.vel.angle);
+  if (shipHit.isColliding.rect.black) {
     play("hit");
     ship.vel.mul(1 - 0.01 * difficulty);
     hitCount += 4 * difficulty;

@@ -49,9 +49,11 @@ function update() {
     nextCarDist--;
   }
   roadY -= scr;
+  arcadeSurface.parkingRoad(roadY);
   color("light_black");
   rect(0, 0, 11, 100);
   rect(89, 0, 11, 100);
+  color("white");
   times(3, (x) => {
     const lx = 30 + x * 20;
     times(6, (y) => {
@@ -147,6 +149,9 @@ function update() {
   });
 
   function drawCar(p, a, c) {
+    const tint = { blue: "hue-rotate(221deg)", cyan: "hue-rotate(168deg)", purple: "hue-rotate(283deg)" }[c] || "";
+    return arcadeArt.actor("car", p.x, p.y, 8, 5.7, body, a, tint);
+    function body() {
     const o = vec();
     color("black");
     o.set(p).addWithAngle(a + PI / 4, 3);
@@ -159,5 +164,6 @@ function update() {
     box(o, 3);
     color(c);
     return bar(p, 4, 4, a).isColliding;
+    }
   }
 }

@@ -49,7 +49,7 @@ function update() {
     jumpPower = 1;
   }
   color("green");
-  box(p, 7, 7);
+  arcadeArt.actor("runner", p.x, p.y, 7, 7, () => box(p, 7, 7));
   if (input.isJustPressed) {
     play("jump");
     v.x = jumpWay *= -1;

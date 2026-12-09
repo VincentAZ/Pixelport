@@ -47,7 +47,7 @@ function update() {
   player.angle = clamp(player.angle + vx * sqrt(difficulty), -PI / 8, PI / 8);
   player.range *= 1 - 0.001 * sqrt(difficulty);
   color("white");
-  box(player.pos, 7);
+  arcadeArt.actor("caver", player.pos.x, player.pos.y, 7, 8, () => box(player.pos, 7));
   remove(objs, (o) => {
     o.pos.y += scr;
     const d = player.pos.distanceTo(o.pos);
@@ -55,7 +55,8 @@ function update() {
     if (abs(a - player.angle) < angleWidth) {
       color(o.type === "coin" ? "yellow" : "purple");
       if (d < player.range) {
-        text(o.type === "coin" ? "$" : "*", o.pos);
+        arcadeArt.actor(o.type === "coin" ? "coin" : "spike", o.pos.x, o.pos.y, 6, 6,
+          () => text(o.type === "coin" ? "$" : "*", o.pos));
       } else {
         particle(o.pos, 0.05);
       }

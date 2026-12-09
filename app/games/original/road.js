@@ -1,44 +1,24 @@
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
-const playerSprite = new Image();
-playerSprite.src = new URL("../../assets/coupe.png", import.meta.url).href;
-const palette = {
-  v: "#6352bc",
-  l: "#aaa2fb",
-  b: "#252441",
-  p: "#424778",
-  w: "#a0c9ec",
-  r: "#fb536d",
-  d: "#170f29",
-  s: "#ddd0e1",
-};
-const coupe = [
-  "        llllllllll        ",
-  "       lwwwwwwwwwwl       ",
-  "      lpbbbbbbbbbbpl      ",
-  "     lvppppppppppppvl     ",
-  "  llllllllllllllllllllll  ",
-  " vvvvvvvvvvvvvvvvvvvvvvvv ",
-  " lvrrrrrrbddddddbrrrrrrvl ",
-  " vvvvvvvvddssssddvvvvvvvv ",
-  "  pppppppppppppppppppppp  ",
-  "  dddd              dddd  ",
-];
-function car(c, x, y, scale, color) {
-  const block = Math.max(1, Math.round(scale));
-  coupe.forEach((row, j) =>
-    [...row].forEach((ch, i) => {
-      if (ch === " ") return;
-      c.fillStyle = ch === "v" && color ? color : palette[ch];
-      c.fillRect(
-        Math.round(x + (i - 13) * scale),
-        Math.round(y + (j - 10) * scale),
-        block + 1,
-        block + 1,
-      );
-    }),
+function drawCar(c, x, y, width, sprite) {
+  const height = (width * sprite.naturalHeight) / sprite.naturalWidth;
+  c.fillStyle = "#0c101ba6";
+  c.beginPath();
+  c.ellipse(
+    x,
+    y - height * 0.08,
+    width * 0.52,
+    height * 0.12,
+    0,
+    0,
+    Math.PI * 2,
   );
+  c.fill();
+  c.drawImage(sprite, x - width / 2, y - height, width, height);
 }
-export function racer({ hud, tone, end, keys }, c) {
+export function racer(
+  { hud, tone, end, clearStage, keys, scenery, sprites },
+  c,
+) {
   let distance = 0,
     speed = 29,
     side = 0,
@@ -49,10 +29,6 @@ export function racer({ hud, tone, end, keys }, c) {
     remaining = 108;
   const horizon = 88,
     finish = 3000;
-  const mountain = (x, layer) =>
-    Math.sin(x * (0.022 + layer * 0.005) + layer * 2) * 8 +
-    Math.sin(x * 0.073 + layer * 4) * 4 +
-    Math.sin(x * 0.14) * 2;
   function road(t) {
     const curve =
       Math.sin(distance * 0.003) * 46 + Math.sin(distance * 0.0065) * 21;
@@ -62,6 +38,35 @@ export function racer({ hud, tone, end, keys }, c) {
       y: horizon + Math.pow(t, 1.7) * 128,
     };
   }
+  // Sample a single textured ground plane one horizontal strip at a time.
+  // Its middle 384 texels are asphalt, the rest is the repeating verge.
+  const ground = document.createElement("canvas");
+  ground.width = 4096;
+  ground.height = 384;
+  const material = ground.getContext("2d");
+  material.fillStyle = material.createPattern(sprites.heath, "repeat");
+  material.fillRect(0, 0, ground.width, ground.height);
+  material.fillStyle = "#21263e65";
+  material.fillRect(0, 0, ground.width, ground.height);
+  const asphalt = material.createImageData(384, ground.height);
+  for (let x = 0; x < 384; x++) {
+    const wear = Math.cos((x * Math.PI) / 32) * 2 + Math.sin(x * 0.025) * 3;
+    const glow = Math.exp(-((x - 278) ** 2) / 2400);
+    for (let y = 0; y < ground.height; y++) {
+      const offset = (y * 384 + x) * 4;
+      const grain = (Math.random() - 0.5) * 17 + wear;
+      asphalt.data[offset] = 60 + grain + 33 * glow;
+      asphalt.data[offset + 1] = 55 + grain + 19 * glow;
+      asphalt.data[offset + 2] = 70 + grain + 12 * glow;
+      asphalt.data[offset + 3] = 255;
+    }
+  }
+  material.putImageData(asphalt, ground.width / 2 - 192, 0);
+  const strips = Array.from({ length: 216 - horizon }, (_, row) => {
+    const t = ((row + 0.5) / 128) ** (1 / 1.7);
+    const scale = road(t).half / 192;
+    return { t, scale, depth: 42 / t };
+  });
   function metrics() {
     hud(
       Math.min(3, distance / 1000).toFixed(2) +
@@ -83,6 +88,7 @@ export function racer({ hud, tone, end, keys }, c) {
         (keys.has("ArrowRight") ? 1 : 0) - (keys.has("ArrowLeft") ? 1 : 0);
       side = clamp(side + turning * dt * 1.7, -1.13, 1.13);
       if (Math.abs(side) > 1) speed = Math.max(14, speed - dt * 22);
+      const sector = Math.floor(distance / 1000);
       distance += dt * speed;
       remaining = Math.max(0, remaining - dt);
       invincible -= dt;
@@ -91,9 +97,6 @@ export function racer({ hud, tone, end, keys }, c) {
         traffic.push({
           away: 210,
           lane: [-0.68, 0, 0.68][Math.floor(Math.random() * 3)],
-          color: ["#e2a45a", "#5d95a4", "#e4788a"][
-            Math.floor(Math.random() * 3)
-          ],
           checked: false,
         });
         spawnIn = 1.9 + Math.random() * 1.6;
@@ -106,100 +109,130 @@ export function racer({ hud, tone, end, keys }, c) {
             lives--;
             tone(90, 0.18);
             invincible = 1.8;
-            if (!lives) end("End of the road", distance, "metres");
           }
         }
       });
       traffic = traffic.filter((a) => a.away > 0);
       metrics();
+      if (!lives) {
+        end("End of the road", distance, "metres");
+        return;
+      }
+      if (Math.floor(distance / 1000) > sector) clearStage(sector + 1);
       if (distance >= finish) end("Finish line!", finish, "metres");
       else if (!remaining) end("The sun has set", distance, "metres");
     },
     draw() {
-      const sky = [
-        "#665193",
-        "#845c9d",
-        "#ad6c9e",
-        "#d47b96",
-        "#ed978f",
-        "#f9b280",
-        "#fac481",
-      ];
-      sky.forEach((color, i) => {
-        c.fillStyle = color;
-        c.fillRect(0, i * 14, 384, 15);
-      });
-      c.fillStyle = "#ffdb98";
-      for (let y = -21; y < 22; y++) {
-        if (y > 6 && y % 4 === 0) continue;
-        const w = Math.sqrt(22 * 22 - y * y);
-        c.fillRect(281 - w, 51 + y, w * 2, 1);
+      const drift = Math.sin(distance * 0.003) * 8;
+      c.drawImage(scenery, -12 + drift, -30, 408, horizon + 31);
+      for (let row = 0; row < strips.length; row++) {
+        const { t, scale, depth } = strips[row];
+        const center = road(t).x;
+        const sourceY = (384 - (((distance + depth) * 5) % 384)) % 384;
+        const sourceWidth = Math.min(ground.width, 384 / scale);
+        const sourceX = clamp(
+          ground.width / 2 - center / scale,
+          0,
+          ground.width - sourceWidth,
+        );
+        c.drawImage(
+          ground,
+          sourceX,
+          sourceY,
+          sourceWidth,
+          1,
+          0,
+          horizon + row,
+          384,
+          1,
+        );
       }
-      for (let i = 0; i < 11; i++) {
-        const x = (i * 103 + 7) % 384,
-          y = 9 + ((i * 19) % 55);
-        c.fillStyle = i % 2 ? "#c58baa" : "#edacaa";
-        c.fillRect(x, y, 13 + (i % 6) * 3, 2);
-        c.fillRect(x + 6, y - 2, 10, 2);
+      const haze = c.createLinearGradient(0, horizon, 0, horizon + 24);
+      haze.addColorStop(0, "#585168cc");
+      haze.addColorStop(1, "#58516800");
+      c.fillStyle = haze;
+      c.fillRect(0, horizon, 384, 24);
+
+      // Draw a continuous ribbon so the bend and painted edges stay smooth.
+      function ribbon(left, right, paint) {
+        c.fillStyle = paint;
+        c.beginPath();
+        for (let i = 0; i <= 48; i++) {
+          const r = road(i / 48);
+          c.lineTo(r.x + left * r.half, r.y);
+        }
+        for (let i = 48; i >= 0; i--) {
+          const r = road(i / 48);
+          c.lineTo(r.x + right * r.half, r.y);
+        }
+        c.closePath();
+        c.fill();
       }
-      for (let layer = 0; layer < 3; layer++) {
-        c.fillStyle = ["#b47ba2", "#885b96", "#573f73"][layer];
-        for (let x = 0; x < 384; x += 2) {
-          const y =
-            58 +
-            layer * 11 +
-            mountain(x + distance * (layer + 1) * 0.009, layer);
-          c.fillRect(x, y | 0, 2, 98 - y);
+      ribbon(-1, -0.982, "#f1c6a0");
+      ribbon(0.982, 1, "#f1c6a0");
+      const phase = (distance / 14) % 1;
+      for (let i = 23; i >= 0; i--) {
+        const t = 1 / (1 + (i + 1 - phase) * 0.36);
+        const far = road(t);
+        const near = road(Math.min(1, 1 / (1 + (i + 0.4 - phase) * 0.36)));
+        for (const lane of [-1 / 3, 1 / 3]) {
+          c.fillStyle = "#f8d8b9";
+          c.beginPath();
+          c.moveTo(far.x + far.half * lane, far.y);
+          c.lineTo(far.x + far.half * (lane + 0.014), far.y);
+          c.lineTo(near.x + near.half * (lane + 0.014), near.y);
+          c.lineTo(near.x + near.half * lane, near.y);
+          c.fill();
         }
       }
-      c.fillStyle = "#624563";
-      c.fillRect(0, horizon, 384, 216 - horizon);
-      for (let py = horizon; py < 216; py++) {
-        const t = Math.pow((py - horizon) / 128, 1 / 1.7),
-          r = road(t);
-        const z = (1 / Math.max(0.025, t)) * 42 + distance;
-        c.fillStyle = Math.floor(z / 10) % 2 ? "#684458" : "#624054";
-        c.fillRect(0, py, 384, 1);
-        c.fillStyle = Math.floor(z / 8) % 2 ? "#cc8c8a" : "#6d546e";
-        c.fillRect(r.x - r.half - 1 - t * 4, py, r.half * 2 + 2 + t * 8, 1);
-        c.fillStyle = "#3b344e";
-        c.fillRect(r.x - r.half, py, r.half * 2, 1);
-        if (Math.floor(z / 8) % 2) {
-          c.fillStyle = "#eab6a2";
-          for (const offset of [-1 / 3, 1 / 3])
-            c.fillRect(r.x + r.half * offset, py, 1 + t * 2, 1);
-        }
-      }
-      for (let i = 0; i < 18; i++) {
-        const t = (i / 18 + distance * 0.00095) % 1,
-          r = road(t),
-          treeH = 3 + t * t * 46;
+      // Stagger the two verges in world space as the camera passes each grove.
+      const grovePosition = distance / 21;
+      for (let i = 20; i >= 0; i--) {
+        const grove = Math.floor(grovePosition) + i;
         for (const sign of [-1, 1]) {
-          const x = r.x + sign * (r.half * (1.13 + (i % 4) * 0.13) + 6);
-          c.fillStyle = "#3a2c4e";
-          c.fillRect(x - 1, r.y - treeH, Math.max(1, t * 3), treeH);
-          for (let j = 0; j < 3; j++) {
-            const half = (3 - j) * treeH * 0.08;
-            c.beginPath();
-            c.moveTo(x, r.y - treeH + j * treeH * 0.16);
-            c.lineTo(x - half * 2, r.y - treeH * 0.34 + j * treeH * 0.12);
-            c.lineTo(x + half * 2, r.y - treeH * 0.34 + j * treeH * 0.12);
-            c.fill();
-          }
+          const ahead = grove - grovePosition + (sign > 0 ? 0.6 : 0.1);
+          const t = 1 / Math.max(0.7, 1 + ahead * 0.52);
+          const r = road(t);
+          const variation = Math.sin(grove * 4.1 + sign);
+          const height = t * (43 + 13 * variation);
+          const x = r.x + sign * (r.half * 1.38 + height * 0.62);
+          c.drawImage(
+            sprites.spruce,
+            x - height * 0.55,
+            r.y - height,
+            height * 1.1,
+            height,
+          );
         }
+      }
+      for (const sign of [-1, 1]) {
+        for (let i = 28; i >= 0; i--) {
+          const t = 1 / Math.max(0.74, 1 + (i - phase) * 0.32);
+          const r = road(t),
+            x = r.x + sign * r.half * 1.18;
+          c.fillStyle = "#252c3c";
+          c.fillRect(x, r.y - t * 11, 2.5 * t, t * 11);
+          c.fillStyle = "#ffb977";
+          c.fillRect(x, r.y - t * 11, 2.5 * t, t * 2);
+        }
+        c.strokeStyle = "#a1949e";
+        c.beginPath();
+        for (let i = 0; i <= 52; i++) {
+          const t = i / 48,
+            r = road(t);
+          c.lineTo(r.x + sign * r.half * 1.18, r.y - t * 7);
+        }
+        c.lineWidth = 0.8;
+        c.stroke();
       }
       for (const a of [...traffic].sort((a, b) => b.away - a.away)) {
         const t = clamp(1 - a.away / 220, 0, 1),
           r = road(t);
-        car(c, r.x + r.half * a.lane, r.y, 0.15 + 2.6 * t * t, a.color);
+        drawCar(c, r.x + r.half * a.lane, r.y, 4 + 60 * t * t, sprites.traffic);
       }
       if (invincible <= 0 || Math.floor(invincible * 9) % 2) {
         const center = Math.round(192 + side * 135);
-        if (playerSprite.complete && playerSprite.naturalWidth) {
-          c.drawImage(playerSprite, center - 40, 170, 80, 34);
-        } else {
-          car(c, center, 202, 2.6);
-        }
+        drawCar(c, center, 204, 82, sprites.coupe);
       }
       c.fillStyle = "#282137";
       c.fillRect(8, 7, 105, 4);

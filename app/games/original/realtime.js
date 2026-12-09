@@ -9,7 +9,7 @@ function label(c, text, x, y, color = "#e6dcfa", size = 10) {
   c.font = `bold ${size}px monospace`;
   c.fillText(text, x, y);
 }
-function snake({ hud, tone, end }, c) {
+function snake({ hud, tone, end, clearStage, scenery }, c) {
   const cols = 24,
     rows = 16,
     cell = 12,
@@ -32,7 +32,7 @@ function snake({ hud, tone, end }, c) {
         if (!body.some((p) => p.x === x && p.y === y)) empty.push({ x, y });
     food = empty[Math.floor(Math.random() * empty.length)];
   }
-  hud("Apples  0", "Neon grid");
+  hud("Apples  0", "Orchard 1 · 0/5");
   return {
     key(k) {
       const d = {
@@ -68,35 +68,49 @@ function snake({ hud, tone, end }, c) {
         return;
       }
       score++;
+      if (score % 5 === 0) clearStage(score / 5);
       tone(560);
-      hud("Apples  " + score, "Neon grid");
+      hud(
+        "Apples  " + score,
+        "Orchard " + (1 + Math.floor(score / 5)) + " · " + (score % 5) + "/5",
+      );
       placeFood();
-      if (!food) end("Grid cleared!", score, "apples");
+      if (!food) {
+        window.pixelportClear("Grid cleared!");
+        end("Grid cleared!", score, "apples");
+      }
     },
     draw() {
-      rect(c, 0, 0, 384, 216, "#0a201e");
-      rect(c, ox - 3, oy - 3, cols * cell + 6, rows * cell + 6, "#387448");
-      for (let y = 0; y < rows; y++)
-        for (let x = 0; x < cols; x++)
-          rect(
-            c,
-            ox + x * cell,
-            oy + y * cell,
-            cell,
-            cell,
-            (x + y) % 2 ? "#16352a" : "#17392c",
-          );
-      body.forEach(({ x, y }, i) => {
-        rect(
-          c,
-          ox + x * cell + 1,
-          oy + y * cell + 1,
-          10,
-          10,
-          i ? "#7dcc39" : "#b4ef55",
-        );
-        rect(c, ox + x * cell + 2, oy + y * cell + 2, 7, 2, "#c6f677");
-      });
+      c.drawImage(scenery, 0, 0, 384, 216);
+      c.fillStyle = "#031a19ca";
+      c.fillRect(ox, oy, cols * cell, rows * cell);
+      c.lineWidth = 0.55;
+      c.strokeStyle = "#b5db9a";
+      c.strokeRect(ox - 1, oy - 1, cols * cell + 2, rows * cell + 2);
+      c.strokeStyle = "#8fd5b423";
+      c.beginPath();
+      for (let i = 1; i < cols; i++) {
+        c.moveTo(ox + i * cell, oy);
+        c.lineTo(ox + i * cell, oy + rows * cell);
+      }
+      for (let i = 1; i < rows; i++) {
+        c.moveTo(ox, oy + i * cell);
+        c.lineTo(ox + cols * cell, oy + i * cell);
+      }
+      c.stroke();
+      for (let i = body.length - 1; i >= 0; i--) {
+        const x = ox + (body[i].x + 0.5) * cell;
+        const y = oy + (body[i].y + 0.5) * cell;
+        const scale = i === body.length - 1 ? 4.2 : 5.6;
+        const skin = c.createRadialGradient(x - 2, y - 2, 0, x, y, scale);
+        skin.addColorStop(0, "#e9ff9a");
+        skin.addColorStop(0.55, "#a4d746");
+        skin.addColorStop(1, "#3e7f46");
+        c.fillStyle = skin;
+        c.beginPath();
+        c.arc(x, y, scale, 0, Math.PI * 2);
+        c.fill();
+      }
       const h = body[0];
       rect(
         c,
@@ -107,14 +121,16 @@ function snake({ hud, tone, end }, c) {
         "#14291b",
       );
       if (food) {
-        rect(
-          c,
-          ox + food.x * cell + 2,
-          oy + food.y * cell + 3,
-          8,
-          8,
-          "#fa5e64",
-        );
+        const x = ox + food.x * cell + 6,
+          y = oy + food.y * cell + 7;
+        const skin = c.createRadialGradient(x - 2, y - 2, 0, x, y, 5);
+        skin.addColorStop(0, "#ffe0a8");
+        skin.addColorStop(0.35, "#ff7253");
+        skin.addColorStop(1, "#ab2946");
+        c.fillStyle = skin;
+        c.beginPath();
+        c.ellipse(x, y, 4.7, 4.2, 0, 0, Math.PI * 2);
+        c.fill();
         rect(
           c,
           ox + food.x * cell + 6,
@@ -163,7 +179,7 @@ const colors = [
   "#89ca76",
   "#e27686",
 ];
-function blocks({ hud, tone, end }, c) {
+function blocks({ hud, tone, end, clearStage, scenery }, c) {
   const board = Array.from({ length: 20 }, () => Array(10).fill(0));
   let bag = [],
     shape,
@@ -220,9 +236,14 @@ function blocks({ hud, tone, end }, c) {
       ...left,
     );
     score += 10 + [0, 100, 300, 500, 800][removed];
+    const stages = Math.floor(lines / 5);
     lines += removed;
+    if (Math.floor(lines / 5) > stages) clearStage(stages + 1);
     tone(removed ? 700 : 220);
-    hud("Score  " + score, "Lines  " + lines);
+    hud(
+      "Score  " + score,
+      "Level " + (1 + Math.floor(lines / 5)) + " · " + (lines % 5) + "/5 lines",
+    );
     spawn();
     fall = 0;
   }
@@ -234,11 +255,13 @@ function blocks({ hud, tone, end }, c) {
     rect(c, px, py, 9, 9, col);
     rect(c, px, py, 9, 1, "#ffffff77");
     rect(c, px, py, 1, 9, "#ffffff55");
-    rect(c, px + 1, py + 8, 8, 1, "#11112277");
+    rect(c, px + 1, py + 7, 8, 2, "#11112277");
+    rect(c, px + 2, py + 2, 5, 4, "#ffffff36");
+    rect(c, px + 2, py + 2, 2, 1, "#fff9");
   }
   nextKind = take();
   spawn();
-  hud("Score  0", "Lines  0");
+  hud("Score  0", "Level 1 · 0/5 lines");
   return {
     key(k) {
       if (k === "ArrowLeft" && fits(shape, x - 1, y)) x--;
@@ -268,11 +291,13 @@ function blocks({ hud, tone, end }, c) {
       }
     },
     draw() {
-      rect(c, 0, 0, 384, 216, "#232034");
-      rect(c, 128, 5, 104, 206, "#54475d");
+      c.drawImage(scenery, 0, 0, 384, 216);
+      rect(c, 242, 16, 52, 47, "#091c23eb");
+      rect(c, 242, 16, 52, 1, "#c48e61");
+      rect(c, 128, 5, 104, 206, "#c5a17f");
       for (let j = 0; j < 20; j++)
         for (let i = 0; i < 10; i++) {
-          rect(c, 130 + i * 10, 8 + j * 10, 10, 10, "#1b1826");
+          rect(c, 130 + i * 10, 8 + j * 10, 10, 10, "#09111de8");
           rect(c, 130 + i * 10, 8 + j * 10, 1, 1, "#53415a");
           if (board[j][i])
             tile(130 + i * 10, 8 + j * 10, colors[board[j][i] - 1]);
@@ -296,7 +321,7 @@ function blocks({ hud, tone, end }, c) {
     },
   };
 }
-function star({ hud, tone, end, keys }, c) {
+function star({ hud, tone, end, clearStage, keys, scenery, sprites }, c) {
   let player = 192,
     shots = [],
     rays = [],
@@ -308,6 +333,7 @@ function star({ hud, tone, end, keys }, c) {
     invincible = 0,
     reload = 0,
     enemyTimer = 1.4;
+  let flightTime = 0;
   function newWave() {
     wave++;
     dir = 1;
@@ -317,7 +343,6 @@ function star({ hud, tone, end, keys }, c) {
         enemies.push({
           x: 71 + x * 29,
           y: 23 + y * 19,
-          color: ["#d98ff2", "#a5a5ed", "#7bd6dc"][y],
         });
   }
   function metrics() {
@@ -346,6 +371,7 @@ function star({ hud, tone, end, keys }, c) {
         10,
         374,
       );
+      flightTime += dt;
       reload -= dt;
       invincible -= dt;
       enemyTimer -= dt;
@@ -390,54 +416,76 @@ function star({ hud, tone, end, keys }, c) {
         }
         return r.y < 216;
       });
+      if (!lives) return;
       if (enemies.some((e) => e.y >= 184)) {
         end("Defense line reached", score, "points");
         return;
       }
       if (!enemies.length) {
+        clearStage(wave);
         newWave();
         rays = [];
         metrics();
       }
     },
     draw() {
-      rect(c, 0, 0, 384, 216, "#15132d");
-      for (let i = 0; i < 100; i++)
+      c.drawImage(scenery, 0, 0, 384, 216);
+      for (let i = 0; i < 42; i++) {
+        const depth = 1 + (i % 3);
         rect(
           c,
           (i * 137) % 384,
-          (i * i * 13 + 7 * i) % 216,
-          i % 7 === 0 ? 2 : 1,
-          1,
-          i % 3 ? "#5d527f" : "#b7a7d0",
+          (i * 83 + flightTime * depth * 6) % 216,
+          0.35 * depth,
+          0.5 * depth,
+          "#e0def399",
         );
+      }
       enemies.forEach((e) => {
-        rect(c, e.x - 5, e.y - 4, 10, 8, e.color);
-        rect(c, e.x - 9, e.y, 18, 3, e.color);
-        rect(c, e.x - 5, e.y + 4, 2, 2, e.color);
-        rect(c, e.x + 3, e.y + 4, 2, 2, e.color);
-        rect(c, e.x - 3, e.y - 1, 2, 2, "#201b36");
-        rect(c, e.x + 2, e.y - 1, 2, 2, "#201b36");
+        c.drawImage(sprites.drone, e.x - 10, e.y - 6, 20, 13);
       });
       shots.forEach((s) => rect(c, s.x, s.y, 2, 6, "#a7f5e9"));
       rays.forEach((r) => rect(c, r.x, r.y, 2, 5, "#ff9b73"));
       if (invincible <= 0 || Math.floor(invincible * 10) % 2) {
-        rect(c, player - 3, 184, 6, 17, "#e2d8e9");
-        rect(c, player - 9, 194, 18, 5, "#a594d4");
-        rect(c, player - 2, 190, 4, 5, "#64d3eb");
-        rect(c, player - 2, 201, 4, 4, "#f99b53");
+        c.drawImage(sprites.fighter, player - 11, 182, 22, 24);
       }
     },
   };
 }
-export function arcade(api) {
+export async function arcade(api) {
   const canvas = document.createElement("canvas");
-  canvas.width = 384;
-  canvas.height = 216;
+  const renderScale = 3;
+  canvas.width = 384 * renderScale;
+  canvas.height = 216 * renderScale;
   canvas.setAttribute("aria-label", api.game.name + " playfield");
   api.surface.append(canvas);
   const ctx = canvas.getContext("2d");
-  ctx.imageSmoothingEnabled = false;
+  ctx.scale(renderScale, renderScale);
+  const sceneName = {
+    sunset: "alpine",
+    blocks: "foundry",
+    snake: "garden",
+    star: "orbit",
+  }[api.game.id];
+  const spriteNames = {
+    sunset: ["coupe", "traffic", "spruce", "heath"],
+    star: ["fighter", "drone"],
+  };
+  const assets = [sceneName, ...(spriteNames[api.game.id] || [])];
+  const sprites = Object.fromEntries(
+    await Promise.all(
+      assets.map(async (name) => {
+        const image = new Image();
+        image.src = new URL(
+          `../../assets/scenes/${name}.webp`,
+          import.meta.url,
+        ).href;
+        await image.decode();
+        return [name, image];
+      }),
+    ),
+  );
+  const scenery = sprites[sceneName];
   let running = false,
     model,
     last = 0;
@@ -449,6 +497,21 @@ export function arcade(api) {
     s: "ArrowDown",
   };
   const bestKey = "pixelport.best." + api.game.id;
+  const stageName = {
+    snake: "Orchard",
+    blocks: "Stack level",
+    star: "Wave",
+    sunset: "Sector",
+  }[api.game.id];
+  let lastStage = 0;
+  function clearStage(stage) {
+    lastStage = stage;
+    const title =
+      api.game.id === "sunset" && stage === 3
+        ? "Race complete!"
+        : stageName + " " + stage + " cleared";
+    window.pixelportClear(title, { stage });
+  }
   function end(title, value, unit) {
     if (!running) return;
     running = false;
@@ -460,7 +523,8 @@ export function arcade(api) {
     window.writeGameSave(bestKey, best);
     api.prompt(
       title,
-      `${Math.floor(value)} ${unit} · Personal best ${best}`,
+      `${Math.floor(value)} ${unit} · Personal best ${best}` +
+        (lastStage ? " · " + stageName + " " + lastStage + " cleared" : ""),
       "Play again",
       () => {
         reset();
@@ -469,8 +533,9 @@ export function arcade(api) {
     );
   }
   function reset() {
+    lastStage = 0;
     model = { snake, blocks, star, sunset: racer }[api.game.id](
-      { ...api, end, keys },
+      { ...api, end, clearStage, keys, scenery, sprites },
       ctx,
     );
     model.draw();
@@ -496,9 +561,16 @@ export function arcade(api) {
   addEventListener("keyup", (e) =>
     keys.delete(aliases[e.key.toLowerCase()] || e.key),
   );
-  addEventListener("blur", () => keys.clear());
-  addEventListener("arcadepause", () => keys.clear());
-  let down;
+  let down, pointerId;
+  function releaseInput() {
+    keys.clear();
+    down = null;
+    if (pointerId != null && canvas.hasPointerCapture(pointerId))
+      canvas.releasePointerCapture(pointerId);
+    pointerId = null;
+  }
+  addEventListener("blur", releaseInput);
+  addEventListener("arcadepause", releaseInput);
   function point(e) {
     const b = canvas.getBoundingClientRect();
     const scale = Math.min(b.width / 384, b.height / 216);
@@ -508,15 +580,20 @@ export function arcade(api) {
     ];
   }
   canvas.onpointerdown = (e) => {
+    if (!running || window.pixelportPaused || !e.isPrimary || e.button !== 0)
+      return;
+    pointerId = e.pointerId;
     down = point(e);
     keys.add("pointer");
     model.pointer?.(...down);
     canvas.setPointerCapture(e.pointerId);
   };
   canvas.onpointermove = (e) => {
-    if (down) model.pointer?.(...point(e));
+    if (down && e.pointerId === pointerId) model.pointer?.(...point(e));
   };
   canvas.onpointerup = (e) => {
+    if (pointerId !== e.pointerId) return;
+    pointerId = null;
     keys.delete("pointer");
     if (down) {
       const [x, y] = point(e),
@@ -536,7 +613,9 @@ export function arcade(api) {
     }
     down = null;
   };
-  canvas.onpointercancel = () => {
+  canvas.onpointercancel = canvas.onlostpointercapture = (e) => {
+    if (pointerId !== e.pointerId) return;
+    pointerId = null;
     down = null;
     keys.delete("pointer");
   };

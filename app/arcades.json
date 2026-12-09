@@ -11,7 +11,8 @@
       "Hold to aim, then release to jump across the gap."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Hold to aim, then release to jump across the gap."
+    "controls": "Hold to aim, then release to jump across the gap.",
+    "stagePoints": 125
   },
   {
     "id": "ctower",
@@ -25,7 +26,8 @@
       "Hold to climb faster. Release to slow down at each ledge."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Hold to climb faster. Release to slow down at each ledge."
+    "controls": "Hold to climb faster. Release to slow down at each ledge.",
+    "stagePoints": 400
   },
   {
     "id": "parking",
@@ -39,7 +41,8 @@
       "Hold to steer right. Release to turn back toward the road."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Hold to steer right. Release to turn back toward the road."
+    "controls": "Hold to steer right. Release to turn back toward the road.",
+    "stagePoints": 45
   },
   {
     "id": "slalom",
@@ -53,7 +56,8 @@
       "Hold to turn around a gate, then release."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Hold to turn around a gate, then release."
+    "controls": "Hold to turn around a gate, then release.",
+    "stagePoints": 10
   },
   {
     "id": "castn",
@@ -67,7 +71,8 @@
       "Hold to build casting power, release to cast, then click to pull."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Hold to build casting power, release to cast, then click to pull."
+    "controls": "Hold to build casting power, release to cast, then click to pull.",
+    "stagePoints": 5
   },
   {
     "id": "kite",
@@ -81,7 +86,8 @@
       "Hold to blow wind and lift the kite over obstacles."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Hold to blow wind and lift the kite over obstacles."
+    "controls": "Hold to blow wind and lift the kite over obstacles.",
+    "stagePoints": 600
   },
   {
     "id": "froooog",
@@ -95,7 +101,8 @@
       "Hold to crouch, then release to leap across the traffic."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Hold to crouch, then release to leap across the traffic."
+    "controls": "Hold to crouch, then release to leap across the traffic.",
+    "stagePoints": 15
   },
   {
     "id": "darkcave",
@@ -109,7 +116,8 @@
       "Move the pointer to guide your character around the spikes."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Move the pointer to guide your character around the spikes."
+    "controls": "Move the pointer to guide your character around the spikes.",
+    "stagePoints": 25
   },
   {
     "id": "aerialbar",
@@ -123,7 +131,8 @@
       "Click to jump. Hold to stay in the air."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Click to jump. Hold to stay in the air."
+    "controls": "Click to jump. Hold to stay in the air.",
+    "stagePoints": 125
   },
   {
     "id": "balloon",
@@ -137,7 +146,8 @@
       "Sweep the pointer across a balloon to push it with the wind."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Sweep the pointer across a balloon to push it with the wind."
+    "controls": "Sweep the pointer across a balloon to push it with the wind.",
+    "stagePoints": 5
   },
   {
     "id": "bblast",
@@ -151,7 +161,8 @@
       "Point at a spot and hold to grow a circle. Release to clear the balls it touches."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Point at a spot and hold to grow a circle. Release to clear the balls it touches."
+    "controls": "Point at a spot and hold to grow a circle. Release to clear the balls it touches.",
+    "stagePoints": 40
   },
   {
     "id": "breedc",
@@ -165,7 +176,8 @@
       "Click a group of at least four connected blocks to clear it."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Click a group of at least four connected blocks to clear it."
+    "controls": "Click a group of at least four connected blocks to clear it.",
+    "stagePoints": 55
   },
   {
     "id": "bmath",
@@ -179,7 +191,8 @@
       "Click the answer that completes the equation."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Click the answer that completes the equation."
+    "controls": "Click the answer that completes the equation.",
+    "stagePoints": 200
   },
   {
     "id": "balance",
@@ -193,7 +206,8 @@
       "Move the pointer left or right to balance the pole."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Move the pointer left or right to balance the pole."
+    "controls": "Move the pointer left or right to balance the pole.",
+    "stagePoints": 70
   },
   {
     "id": "chargebeam",
@@ -207,7 +221,8 @@
       "Click to shoot. Hold to charge a beam, then release to fire."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Click to shoot. Hold to charge a beam, then release to fire."
+    "controls": "Click to shoot. Hold to charge a beam, then release to fire.",
+    "stagePoints": 40
   },
   {
     "id": "crossline",
@@ -221,7 +236,8 @@
       "Click two moving points to connect them with a line."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Click two moving points to connect them with a line."
+    "controls": "Click two moving points to connect them with a line.",
+    "stagePoints": 8
   },
   {
     "id": "descents",
@@ -235,7 +251,8 @@
       "Hold to thrust upward. Release to descend."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Hold to thrust upward. Release to descend."
+    "controls": "Hold to thrust upward. Release to descend.",
+    "stagePoints": 45
   },
   {
     "id": "divarr",
@@ -249,7 +266,8 @@
       "Click to launch an arrow. Click again to split it."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Click to launch an arrow. Click again to split it."
+    "controls": "Click to launch an arrow. Click again to split it.",
+    "stagePoints": 75
   },
   {
     "id": "findastar",
@@ -263,7 +281,8 @@
       "Click a column to reveal tiles and narrow down the hidden star."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Click a column to reveal tiles and narrow down the hidden star."
+    "controls": "Click a column to reveal tiles and narrow down the hidden star.",
+    "stagePoints": 20
   },
   {
     "id": "flipo",
@@ -277,7 +296,8 @@
       "Click to switch the flippers and strike the ball."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Click to switch the flippers and strike the ball."
+    "controls": "Click to switch the flippers and strike the ball.",
+    "stagePoints": 12
   },
   {
     "id": "gloop",
@@ -291,7 +311,8 @@
       "Move the pointer side to side to steer the bouncing character."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Move the pointer side to side to steer the bouncing character."
+    "controls": "Move the pointer side to side to steer the bouncing character.",
+    "stagePoints": 12
   },
   {
     "id": "graveler",
@@ -305,7 +326,8 @@
       "Hold to reverse gravity and release to switch back."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Hold to reverse gravity and release to switch back."
+    "controls": "Hold to reverse gravity and release to switch back.",
+    "stagePoints": 20
   },
   {
     "id": "growth",
@@ -319,7 +341,8 @@
       "Hold to grow and release to stop growing."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Hold to grow and release to stop growing."
+    "controls": "Hold to grow and release to stop growing.",
+    "stagePoints": 50
   },
   {
     "id": "hexmin",
@@ -333,7 +356,8 @@
       "Click to rotate the two red markers toward the growing lanes."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Click to rotate the two red markers toward the growing lanes."
+    "controls": "Click to rotate the two red markers toward the growing lanes.",
+    "stagePoints": 12
   },
   {
     "id": "interspace",
@@ -347,7 +371,8 @@
       "Move the pointer horizontally to steer through openings."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Move the pointer horizontally to steer through openings."
+    "controls": "Move the pointer horizontally to steer through openings.",
+    "stagePoints": 400
   },
   {
     "id": "jujump",
@@ -361,7 +386,8 @@
       "Press to jump. Time your next jump for a safe landing."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Press to jump. Time your next jump for a safe landing."
+    "controls": "Press to jump. Time your next jump for a safe landing.",
+    "stagePoints": 70
   },
   {
     "id": "ladderdrop",
@@ -375,7 +401,8 @@
       "Click to drop the next ladder into place."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Click to drop the next ladder into place."
+    "controls": "Click to drop the next ladder into place.",
+    "stagePoints": 10
   },
   {
     "id": "lland",
@@ -389,7 +416,8 @@
       "Hold to fire the thrusters. Release to drift down."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Hold to fire the thrusters. Release to drift down."
+    "controls": "Hold to fire the thrusters. Release to drift down.",
+    "stagePoints": 2
   },
   {
     "id": "makemaze",
@@ -403,7 +431,8 @@
       "Click or drag across cells to add or remove walls."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Click or drag across cells to add or remove walls."
+    "controls": "Click or drag across cells to add or remove walls.",
+    "stagePoints": 12
   },
   {
     "id": "mirrorfloor",
@@ -417,7 +446,8 @@
       "Click to jump. Hold to speed up across a platform."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Click to jump. Hold to speed up across a platform."
+    "controls": "Click to jump. Hold to speed up across a platform.",
+    "stagePoints": 8
   },
   {
     "id": "molen",
@@ -428,10 +458,11 @@
     "help": [
       "Whack the numbered moles before they disappear.",
       "Click the playfield or press Space to start.",
-      "Click the mole carrying the target number."
+      "Watch for digits that change. Click the moving mole that adds the target number."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Click the mole carrying the target number."
+    "controls": "Watch for digits that change. Click the moving mole that adds the target number.",
+    "stagePoints": 10
   },
   {
     "id": "numberball",
@@ -445,7 +476,8 @@
       "Hold to choose your shot angle, then release to hit the ball."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Hold to choose your shot angle, then release to hit the ball."
+    "controls": "Hold to choose your shot angle, then release to hit the ball.",
+    "stagePoints": 15
   },
   {
     "id": "orbitman",
@@ -459,7 +491,8 @@
       "Click to launch from the orbiting path."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Click to launch from the orbiting path."
+    "controls": "Click to launch from the orbiting path.",
+    "stagePoints": 6
   },
   {
     "id": "pairsdrop",
@@ -473,7 +506,8 @@
       "Click two falling tiles to reveal a matching pair."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Click two falling tiles to reveal a matching pair."
+    "controls": "Click two falling tiles to reveal a matching pair.",
+    "stagePoints": 5
   },
   {
     "id": "pileup",
@@ -487,7 +521,8 @@
       "Move the pointer to position the falling blocks."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Move the pointer to position the falling blocks."
+    "controls": "Move the pointer to position the falling blocks.",
+    "stagePoints": 125
   },
   {
     "id": "pinclimb",
@@ -501,7 +536,8 @@
       "Hold to stretch toward the next pin."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Hold to stretch toward the next pin."
+    "controls": "Hold to stretch toward the next pin.",
+    "stagePoints": 90
   },
   {
     "id": "portalj",
@@ -515,7 +551,8 @@
       "Click to jump through a portal."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Click to jump through a portal."
+    "controls": "Click to jump through a portal.",
+    "stagePoints": 12
   },
   {
     "id": "reflector",
@@ -529,7 +566,8 @@
       "Click to turn. Hold to strengthen the reflector."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Click to turn. Hold to strengthen the reflector."
+    "controls": "Click to turn. Hold to strengthen the reflector.",
+    "stagePoints": 8
   },
   {
     "id": "rollnrope",
@@ -543,7 +581,8 @@
       "Click to jump or run as the rope rolls toward you."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Click to jump or run as the rope rolls toward you."
+    "controls": "Click to jump or run as the rope rolls toward you.",
+    "stagePoints": 18
   },
   {
     "id": "scaffold",
@@ -557,7 +596,8 @@
       "Click to change the angle. Hold to extend a scaffold."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Click to change the angle. Hold to extend a scaffold."
+    "controls": "Click to change the angle. Hold to extend a scaffold.",
+    "stagePoints": 6
   },
   {
     "id": "scrambird",
@@ -571,7 +611,8 @@
       "Click to flap and shoot at the same time."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Click to flap and shoot at the same time."
+    "controls": "Click to flap and shoot at the same time.",
+    "stagePoints": 8
   },
   {
     "id": "skyfloor",
@@ -585,7 +626,8 @@
       "Move the pointer to stay on the changing platforms."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Move the pointer to stay on the changing platforms."
+    "controls": "Move the pointer to stay on the changing platforms.",
+    "stagePoints": 12
   },
   {
     "id": "subjump",
@@ -599,7 +641,8 @@
       "Hold to rise and speed up. Release to sink."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Hold to rise and speed up. Release to sink."
+    "controls": "Hold to rise and speed up. Release to sink.",
+    "stagePoints": 8
   },
   {
     "id": "swingby",
@@ -613,7 +656,8 @@
       "Hold to turn right and release at the angle you want."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Hold to turn right and release at the angle you want."
+    "controls": "Hold to turn right and release at the angle you want.",
+    "stagePoints": 125
   },
   {
     "id": "teeter",
@@ -627,7 +671,8 @@
       "Click to change the seesaw angle and guide the ball."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Click to change the seesaw angle and guide the ball."
+    "controls": "Click to change the seesaw angle and guide the ball.",
+    "stagePoints": 12
   },
   {
     "id": "thanoi",
@@ -642,7 +687,8 @@
       "Hold a scoring rod to shorten it and cash in its stack. Keep the first rod from overflowing."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Click to move a disk. Hold a scoring rod to shorten it."
+    "controls": "Click to move a disk. Hold a scoring rod to shorten it.",
+    "stagePoints": 14
   },
   {
     "id": "ttfence",
@@ -656,7 +702,8 @@
       "Click when the fence preview reaches your chosen orientation."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Click when the fence preview reaches your chosen orientation."
+    "controls": "Click when the fence preview reaches your chosen orientation.",
+    "stagePoints": 25
   },
   {
     "id": "twolane",
@@ -670,7 +717,8 @@
       "Click to change lanes. Hold to accelerate."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Click to change lanes. Hold to accelerate."
+    "controls": "Click to change lanes. Hold to accelerate.",
+    "stagePoints": 25
   },
   {
     "id": "wiper",
@@ -684,7 +732,8 @@
       "Click to swing the wiper through the falling rain."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Click to swing the wiper through the falling rain."
+    "controls": "Click to swing the wiper through the falling rain.",
+    "stagePoints": 8
   },
   {
     "id": "zartan",
@@ -698,6 +747,7 @@
       "Hold to grab a rope. Release to swing toward the next anchor."
     ],
     "credit": "ABA Games · Kenta Cho",
-    "controls": "Hold to grab a rope. Release to swing toward the next anchor."
+    "controls": "Hold to grab a rope. Release to swing toward the next anchor.",
+    "stagePoints": 125
   }
 ]

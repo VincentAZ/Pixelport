@@ -113,6 +113,8 @@ function update() {
 
   function drawFrog(scale = 1) {
     const y = frog.y;
+    arcadeArt.actor("frog", 50, y, 6 * scale, 7 * scale, body);
+    function body() {
     color("green");
     const c = box(50, y, 3 * scale, 5 * scale).isColliding.rect;
     if (scale === 1 && (c.red || c.yellow || c.purple || c.blue || c.cyan)) {
@@ -127,6 +129,7 @@ function update() {
     box(49 + ox, y - oy, w, h);
     box(50 - ox, y + oy, w, h);
     box(49 + ox, y + oy, w, h);
+    }
   }
 
   function updateLanes() {

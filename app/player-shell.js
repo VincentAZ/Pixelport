@@ -1,3 +1,4 @@
+import { showProgress, recordCompletion } from "./progress.js";
 import { icon } from "./icons.js";
 import { genreColors, genreIcons, gameUrl } from "./catalog.js";
 const $ = (s) => document.querySelector(s);
@@ -16,6 +17,7 @@ export function initPlayer({
     trigger,
     mode = "";
   const win = () => frame?.contentWindow;
+  showProgress();
   function favorite() {
     const b = $("#playing-fav"),
       on = isFavorite(current.id);
@@ -146,6 +148,8 @@ export function initPlayer({
     frame.src = gameUrl(game);
     frame.setAttribute("allow", "autoplay");
     frame.addEventListener("load", () => {
+      const cover = new URL(`assets/covers/${game.id}.webp`, document.baseURI);
+      frame.contentDocument.documentElement.style.setProperty("--cover-art", `url("${cover}")`);
       if (!dialog.open || mode) {
         win()?.setGamePaused?.(true);
       } else focusGame();
@@ -172,6 +176,8 @@ export function initPlayer({
   function open(g, b) {
     const same = current?.id === g.id && frame;
     current = g;
+    showProgress(g.id);
+    $("#clear-notice").hidden = true;
     trigger = b;
     gameStarted(g);
     hint(same ? frame.contentDocument?.body?.dataset.gameState : "title");
@@ -214,12 +220,16 @@ export function initPlayer({
   window.addEventListener("message", (e) => {
     if (e.source !== win() || e.origin !== location.origin) return;
     if (e.data?.type === "pixelport-save-error") onSaveError();
+    if (e.data?.type === "pixelport-clear" && typeof e.data.title === "string")
+      recordCompletion(current, e.data, onSaveError);
     if (!dialog.open) return;
     if (e.data?.type === "pixelport-state") hint(e.data.state);
     if (e.data?.type === "pixelport-pause") mode ? resume() : overlay("paused");
   });
   const suspend = () => {
-    if (dialog.open && !mode) overlay("paused");
+    // Solitaire has no clock or autonomous turns. Only an explicit pause
+    // should cover the cards, even if the compositor changes window focus.
+    if (dialog.open && !mode && current.id !== "cards") overlay("paused");
   };
   window.pixelportDesktop?.onWindowBlur(suspend);
   document.addEventListener("visibilitychange", () => {

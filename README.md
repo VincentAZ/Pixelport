@@ -2,7 +2,7 @@
 
 **100 offline games in one desktop arcade.** Dodge traffic in a violet coupe, deal a hand of Klondike, or rotate the last wire that brings a whole network to life. Every game, cover, font, and sound comes with Pixelport.
 
-**[Download for Linux x64 (.deb)](https://github.com/VincentAZ/Pixelport/releases/download/v1.0.1/pixelport_1.0.1_amd64.deb)** · **[Build for Windows](#build-for-windows)** · [Run from source](#run-from-source) · [Release notes](https://github.com/VincentAZ/Pixelport/releases/tag/v1.0.1)
+**[Download public release v1.0.1 for Linux x64 (.deb)](https://github.com/VincentAZ/Pixelport/releases/download/v1.0.1/pixelport_1.0.1_amd64.deb)** · **[Build for Windows](#build-for-windows)** · [Run from source](#run-from-source) · [Release notes](https://github.com/VincentAZ/Pixelport/releases/tag/v1.0.1)
 
 ![Pixelport’s Discover screen with Sunset Drive in the spotlight and the first eight games on the shelf](docs/screenshots/discover.png)
 
@@ -14,25 +14,35 @@
 | Kenta Cho / ABA Games | 50 | Hold to climb the rotating **C Tower**, aim a jump in **Golf Me**, or charge a shot in **Charge Beam**. |
 | Simon Tatham’s Portable Puzzle Collection | 40 | Rotate wires in **Net**, connect islands in **Bridges**, or deduce the safe squares in **Mines**. |
 
+Complete a board or an arcade stage to earn 25 XP. The game announces the clear and shows how close you are to your next level. Every 100 XP advances your player level. Open your profile at the bottom of the sidebar and choose **Game records** to see your clears, best stages and wins by difficulty. Progress is saved on this computer. [View a player’s game records](docs/screenshots/game-records.png)
+
+In **Four in a Row**, **Reversi** and **Twenty One**, use the difficulty slider before the first move. A win names the difficulty you beat and earns 25 XP on Easy, 50 on Normal or 75 on Hard. In Twenty One, Easy shows both dealer cards and previews your next draw. The Hard dealer hits soft 17 and keeps drawing while behind.
+
+![A Four in a Row win on Hard with four highlighted lilac discs and a 75 XP award](docs/screenshots/four-in-a-row.png)
+
 The library also groups games by genre. Choose **All games → Arcade** for the 17 Arcade-tagged titles. **Arcade classics** in the sidebar is a 12-game selection that includes card and board games. Press `/` to search by title or genre, or choose **Surprise me** to jump straight into a game.
 
 ## At the controls
 
+In **Pocket Solitaire**, click an exposed card to turn it over. Click the deck or drag its top card to the waste pile to draw face down. Drag a face-up card or a whole run to move it. [Watch the card movements](docs/screenshots/pocket-solitaire.mp4)
+
 | Sunset Drive | C Tower |
 | --- | --- |
-| ![A violet coupe approaching traffic on the mountain highway in Sunset Drive](docs/screenshots/sunset-drive.png) | ![A climber weaving between purple ledges on the rotating blue C Tower](docs/screenshots/c-tower.png) |
+| ![A violet coupe approaching traffic on the mountain highway in Sunset Drive](docs/screenshots/sunset-drive.png) | ![A climber dodging ledges on the art deco skyscraper in C Tower](docs/screenshots/c-tower.png) |
 | Steer with the arrow keys. Reach the finish before the clock runs out. | Hold to climb faster. Release to slow down as a ledge comes around. |
 
 | Pocket Solitaire | Net |
 | --- | --- |
 | ![A live Klondike deal with a card drawn from stock and seven tableau columns](docs/screenshots/pocket-solitaire.png) | ![A partially connected Net puzzle with a central power source and rotatable wire tiles](docs/screenshots/net.png) |
-| Select a card or run, then its destination. Undo a move or ask for a hint. | Rotate the tiles until every terminal connects to the power source. |
+| Drag a card or run onto a legal pile, or select the card and its destination. Undo a move or ask for a hint. | Rotate the tiles until every terminal connects to the power source. |
 
 Open **How to play** inside any game for its controls. Press `Esc` to pause. Returning to the library suspends the current game until you switch games or quit. Puzzle boards and original table games also resume after restarting Pixelport. Favorites, play history, sound settings, and arcade personal bests stay in your local profile.
 
 ## Install on Linux
 
-Open the downloaded Debian package in your software installer, then launch **Pixelport** from the applications menu. On Debian or Ubuntu you can also run this from the folder containing the download.
+To install the version with player levels, difficulty sliders, and the illustrated playfields shown here, run `npm ci` and `npm run package` in this checkout. Open the new `.deb` in `dist/` with your software installer.
+
+The public v1.0.1 download can also be installed from its download folder on Debian or Ubuntu. Launch **Pixelport** from the applications menu after installation.
 
 ```sh
 sudo apt install ./pixelport_1.0.1_amd64.deb

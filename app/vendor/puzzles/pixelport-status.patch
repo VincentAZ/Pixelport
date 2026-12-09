@@ -1,0 +1,67 @@
+--- a/puzzles.h
++++ b/puzzles.h
+@@ -344,4 +344,5 @@
+ const char *midend_solve(midend *me);
+ int midend_status(midend *me);
++unsigned midend_player_completions(const midend *me);
+ bool midend_can_undo(midend *me);
+ bool midend_can_redo(midend *me);
+--- a/midend.c
++++ b/midend.c
+@@ -37,4 +37,5 @@
+ 
+ struct midend {
++    unsigned player_completions;
+     frontend *frontend;
+     random_state *random;
+@@ -182,4 +183,5 @@
+     get_random_seed(&randseed, &randseedsize);
+ 
++    me->player_completions = 0;
+     me->frontend = fe;
+     me->ourgame = ourgame;
+@@ -1068,4 +1070,8 @@
+             me->states[me->nstates].state = s;
+             me->states[me->nstates].movestr = movestr;
++            /* This path appends a player move. Undo, redo, load and Solve
++             * manipulate the history elsewhere and cannot earn a clear. */
++            if (me->ourgame->status(s) == 1 && midend_status(me) == 0)
++                me->player_completions++;
+             me->states[me->nstates].movetype = MOVE;
+             me->statepos = ++me->nstates;
+@@ -2111,4 +2117,9 @@
+ }
+ 
++unsigned midend_player_completions(const midend *me)
++{
++    return me->player_completions;
++}
++
+ int midend_status(midend *me)
+ {
+--- a/emcc.c
++++ b/emcc.c
+@@ -192,4 +192,14 @@
+ static midend *me;
+ 
++int pixelport_puzzle_status(void)
++{
++    return me ? midend_status(me) : 0;
++}
++
++unsigned pixelport_puzzle_completions(void)
++{
++    return me ? midend_player_completions(me) : 0;
++}
++
+ /* ----------------------------------------------------------------------
+  * Timing functions.
+--- a/cmake/platforms/emscripten.cmake
++++ b/cmake/platforms/emscripten.cmake
+@@ -30,4 +30,6 @@
+ 
+ set(emcc_export_list
++  _pixelport_puzzle_status
++  _pixelport_puzzle_completions
+   # Event handlers for mouse and keyboard input
+   _mouseup

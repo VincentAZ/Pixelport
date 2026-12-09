@@ -11,21 +11,80 @@
         width: 100%;
       }
       body {
-        background: #11121c !important;
+        background: radial-gradient(ellipse, #111426a6, #090d1be8),
+          var(--backdrop, var(--cover-art, none)) center / cover no-repeat, #11121c !important;
         margin: 0;
         overflow: hidden;
+        touch-action: none;
       }
       canvas {
         border-radius: 3px;
-        box-shadow: 0 12px 40px #0005;
+        box-shadow: 0 0 0 3px #0e111b, 0 0 0 4px #c8d4e554, 0 18px 44px #020511aa;
+      }
+      .stage-hud {
+        position: absolute;
+        left: 50%;
+        bottom: 2px;
+        transform: translateX(-50%);
+        background: #09121fed;
+        color: #fff1ce;
+        border: 1px solid #cfb28b;
+        border-radius: 5px;
+        padding: 2px 9px;
+        font: 600 11px system-ui, sans-serif;
+        z-index: 1;
+        pointer-events: none;
+      }
+      #run-card {
+        position: absolute; inset: 0; z-index: 2; pointer-events: none;
+        display: flex; align-items: end; box-sizing: border-box;
+        padding: clamp(22px, 7vh, 60px) clamp(24px, 6vw, 75px);
+        background: linear-gradient(90deg,#081423c9,transparent 90%),
+          linear-gradient(0deg,#071120eb,transparent 88%),var(--cover-art) center / cover;
+        color: #fff7e9; font: 16px/1.4 system-ui,sans-serif;
+      }
+      #run-card[hidden],.stage-hud[hidden] { display: none; }
+      #run-card > div { max-width: min(460px, 88%); }
+      #run-card h1 { margin: 0 0 6px; font: 700 clamp(27px,7vh,57px)/1.05 Georgia,serif; text-shadow: 0 2px 9px #061323; }
+      #run-card p { margin: 4px 0; font-size: clamp(13px,2.8vh,18px); }
+      #run-key { display: inline-block; margin-top: 12px; font-weight: 650; color: #f4d898; }
+      body[data-game-state="gameOver"] #run-card { background: linear-gradient(0deg,#07121bf2 0%,#0b1326b3 50%,transparent 100%); }
+      .stage-hud { display: flex; align-items: center; white-space: nowrap; gap: 7px; }
+      .stage-hud small { color: #d3d2d0; font-size: inherit; }
+      .stage-hud span { border-left: 1px solid #bca87980; padding-left: 7px; }
+      .stage-hud progress { width: clamp(40px,8vw,90px); height: 5px; accent-color: #eec477; }
+      body::after {
+        content: "";
+        position: absolute;
+        inset: var(--screen-top, 50%) auto auto 50%;
+        transform: translate(-50%, -50%);
+        width: var(--screen-width, 0);
+        height: var(--screen-height, 0);
+        border-radius: 3px;
+        pointer-events: none;
+        background:
+          radial-gradient(ellipse at 45% 40%, transparent 46%, #0d092025);
+        box-shadow: inset 0 1px 1px #fff4;
       }
     </style>
     <script src="../../games/frame.js"></script>
     <script src="sound.js"></script>
     <script src="module.js"></script>
     <script src="clone.js"></script>
+    <script src="surfaces.js"></script>
+    <script src="pieces.js"></script>
     <script src="bundle.js"></script>
-    <script defer src="player.js"></script>
+    <script type="module" src="player.js"></script>
   </head>
-  <body></body>
+  <body>
+    <section id="run-card" aria-live="polite" hidden>
+      <div>
+        <h1 id="run-title"></h1>
+        <p id="run-info"></p>
+        <p id="run-stage"></p>
+        <span id="run-key"></span>
+      </div>
+    </section>
+    <div class="stage-hud" hidden><strong></strong><small></small><span></span><progress max="1" value="0" aria-label="Stage progress"></progress></div>
+  </body>
 </html>

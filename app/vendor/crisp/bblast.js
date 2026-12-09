@@ -97,7 +97,8 @@ function update() {
       }
     }
     color(b.isRed ? "red" : "black");
-    arc(b.pos, b.radius, b.radius * 0.4);
+    arcadeArt.actor("glassball", b.pos.x, b.pos.y, 2*b.radius, 2*b.radius,
+      () => arc(b.pos, b.radius, b.radius * 0.4), 0, b.isRed ? "hue-rotate(115deg) saturate(1.6)" : "");
     if (b.pos.y - b.radius < 0) {
       play("lucky");
       color("red");

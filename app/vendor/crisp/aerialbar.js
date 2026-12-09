@@ -104,9 +104,11 @@ function update() {
   player.angleVel *= 0.99;
   player.angle += player.angleVel;
   color("cyan");
+  const mid = vec(player.pos).addWithAngle(player.angle, (0.5-player.center)*player.length);
+  const acrobat = arcadeArt.actor("gymnast", mid.x, mid.y, 5, player.length+1,
+    () => bar(player.pos, player.length, 4, player.angle, player.center), player.angle-PI/2);
   if (
-    bar(player.pos, player.length, 4, player.angle, player.center).isColliding
-      .rect.light_cyan &&
+    acrobat.isColliding.rect.light_cyan &&
     player.vel.y < 0
   ) {
     player.vel.y *= -0.5;
