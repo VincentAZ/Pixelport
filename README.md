@@ -2,7 +2,7 @@
 
 **100 offline games in one desktop arcade.** Dodge traffic in a violet coupe, deal a hand of Klondike, or rotate the last wire that brings a whole network to life. Every game, cover, font, and sound comes with Pixelport.
 
-**[Download public release v1.0.1 for Linux x64 (.deb)](https://github.com/VincentAZ/Pixelport/releases/download/v1.0.1/pixelport_1.0.1_amd64.deb)** · **[Build for Windows](#build-for-windows)** · [Run from source](#run-from-source) · [Release notes](https://github.com/VincentAZ/Pixelport/releases/tag/v1.0.1)
+**[Download Pixelport 1.3.0 for Linux x64 (.deb)](https://github.com/VincentAZ/Pixelport/releases/download/v1.3.0/pixelport_1.3.0_amd64.deb)** · **[Build for Windows](#build-for-windows)** · [Run from source](#run-from-source) · [Release notes](https://github.com/VincentAZ/Pixelport/releases/tag/v1.3.0)
 
 ![Pixelport’s Discover screen with Sunset Drive in the spotlight and the first eight games on the shelf](docs/screenshots/discover.png)
 
@@ -37,7 +37,7 @@ A controller that reports the standard layout works too. Use the D-pad or left s
 
 The 50 ABA arcade games give each run **three lives**. Lose one and the playfield blinks, then the stage starts over with your score kept. The click or key that starts a run does not count as your first move. For the original rules, where the first hit ends the run, open your profile and set **Arcade lives** to **1 · Classic**. Relaxed and Classic keep separate personal bests.
 
-In **Pocket Solitaire**, cards turn themselves over. Click the deck to draw, and drag a card or a whole run to move it. Double-click a card to send it wherever it fits, or right-click to send it to its foundation. Once every card is face up, **Finish** plays out the rest. To turn cards over by hand instead, switch off **Auto-flip** above the table. [Watch the card movements with Auto-flip off](docs/screenshots/pocket-solitaire.mp4)
+In **Pocket Solitaire**, cards turn themselves over. Click the deck to draw, and drag a card or a whole run to move it. Double-click a card to send it wherever it fits, or right-click to send it to its foundation. Once every card is face up, **Finish** plays out the rest. To turn cards over by hand instead, switch off **Auto-flip** above the table. [Watch a deal being played](docs/screenshots/pocket-solitaire.mp4)
 
 In **Block Party**, hold `←` or `→` to slide, press `↑` or `X` to rotate and `Z` to rotate back, hold `↓` to fall faster, and press `Space` to drop. `C` holds a piece for later. A piece that lands can still be nudged for a moment before it locks.
 
@@ -57,20 +57,20 @@ Open **How to play** inside any game for the full rules. Returning to the librar
 
 ## Install on Linux
 
-To install the version with player levels, difficulty sliders, and the illustrated playfields shown here, run `npm ci` and `npm run package` in this checkout. Open the new `.deb` in `dist/` with your software installer.
-
-The public v1.0.1 download can also be installed from its download folder on Debian or Ubuntu. Launch **Pixelport** from the applications menu after installation.
+Download **pixelport_1.3.0_amd64.deb** from the [1.3.0 release](https://github.com/VincentAZ/Pixelport/releases/tag/v1.3.0) and open it in your software installer. On Debian or Ubuntu you can also install it from the download folder. Launch **Pixelport** from the applications menu after installation.
 
 ```sh
-sudo apt install ./pixelport_1.0.1_amd64.deb
+sudo apt install ./pixelport_1.3.0_amd64.deb
 ```
+
+To build the installer yourself, run `npm ci` and `npm run package` in this checkout. The new `.deb` appears in `dist/`.
 
 ## Build for Windows
 
-The v1.0.1 release ships a Linux installer. On Windows, you can build a portable copy from the same release’s source. The Windows steps have yet to be tested on a Windows machine.
+The 1.3.0 release ships a Linux installer. On Windows, you can build a portable copy from the same release’s source. The Windows steps have yet to be tested on a Windows machine.
 
 1. Install Node.js **22.12 or newer** with npm. [Download Node.js](https://nodejs.org/en/download)
-2. Download the source ZIP, choose **Extract All**, and open PowerShell in the extracted folder containing `package.json`. [Pixelport v1.0.1 source ZIP](https://github.com/VincentAZ/Pixelport/archive/refs/tags/v1.0.1.zip)
+2. Download the source ZIP, choose **Extract All**, and open PowerShell in the extracted folder containing `package.json`. [Pixelport v1.3.0 source ZIP](https://github.com/VincentAZ/Pixelport/archive/refs/tags/v1.3.0.zip)
 3. Install the dependencies and build the app.
 
    ```powershell
